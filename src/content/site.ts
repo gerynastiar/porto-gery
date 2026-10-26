@@ -38,10 +38,14 @@ export type SiteConfig = {
   location: string;
   timezone: string;
   availability: Availability;
+  /** Profile photo path in /public or absolute URL. Replace `/avatar.png` with your picture. */
+  avatar: string;
   email: string;
   resumeUrl: string | null;
   sourceUrl: string;
   socials: SocialLink[];
+  /** Identity shown in terminal-style prompts: `user@host:~$`. */
+  prompt: { user: string; host: string };
   showPlaceholderMarkers: boolean;
 };
 
@@ -52,20 +56,22 @@ export const site: SiteConfig = {
   name: "Gery Nastiar", // TODO: confirm full name
   shortName: "Gery",
   monogram: "GN",
-  role: "Software Engineer",
+  role: "Software Engineer & Data Scientist",
+  /** Profile photo path. Drop your photo into public/avatar.png to change it. */
+  avatar: "/avatar.png",
 
   /** One-line positioning used in the hero kicker and metadata. */
-  tagline: "Full-stack web, backend systems & data automation",
+  tagline: "Software engineering, big data analytics & research-driven systems",
 
   /**
    * Hero headline. Wrap the part you want emphasised in *asterisks* —
-   * it will be set in italic serif with the accent underline.
+   * it will be highlighted with the accent color.
    */
-  headline: "I turn messy processes into *software that holds up.*",
+  headline: "Designing backend systems and pipelines for *applied research & data.*",
 
   /** 2–3 sentences. Specific beats impressive. */
   intro:
-    "I design and build web applications, APIs and the data plumbing behind them — from the database schema to the last pixel of the interface. I care about systems that are easy to reason about, and about the people who have to use and maintain them.",
+    "I write software and build data pipelines that hold up in production. Most of my day-to-day involves backend services, large-scale data processing, and turning research into fast, usable tools.",
 
   location: "Indonesia", // TODO: city, country
   /** IANA timezone — powers the live local-time readout. */
@@ -93,6 +99,9 @@ export const site: SiteConfig = {
     // { label: "Blog", href: "https://…" },
   ],
 
+  /** Terminal prompt identity — purely decorative. */
+  prompt: { user: "guest", host: "gery" },
+
   /**
    * Show a small "sample" marker on content flagged `placeholder: true`
    * (projects, timeline entries). Keep this on until you've replaced
@@ -101,12 +110,14 @@ export const site: SiteConfig = {
   showPlaceholderMarkers: true,
 };
 
+/** Primary navigation. `path` is the developer-style label shown in the UI. */
 export const navigation = [
-  { id: "work", label: "Work" },
-  { id: "stack", label: "Stack" },
-  { id: "about", label: "About" },
-  { id: "experience", label: "Log" },
-  { id: "contact", label: "Contact" },
+  { id: "top", label: "Home", path: "~/" },
+  { id: "projects", label: "Projects", path: "~/projects" },
+  { id: "stack", label: "Stack", path: "~/stack" },
+  { id: "about", label: "About", path: "~/about" },
+  { id: "experience", label: "Log", path: "~/log" },
+  { id: "contact", label: "Contact", path: "~/contact" },
 ] as const;
 
 export type SectionId = (typeof navigation)[number]["id"];

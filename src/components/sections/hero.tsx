@@ -1,9 +1,10 @@
-import { ArrowDown, Download } from "lucide-react";
+import Image from "next/image";
+import { ArrowDown, Download, MapPin, Terminal } from "lucide-react";
 import { site, activeSocials } from "@/content/site";
 import { Emphasis } from "@/lib/format";
 import { ButtonLink } from "@/components/ui/button-link";
-import { MonogramFigure } from "@/components/monogram-figure";
 import { socialIcon } from "@/components/ui/brand-icons";
+import { Prompt } from "@/components/ui/prompt";
 import { HeroReveal } from "./hero-reveal";
 
 export function Hero() {
@@ -11,89 +12,138 @@ export function Hero() {
     <section
       id="top"
       aria-label="Introduction"
-      className="shell relative flex min-h-dvh flex-col pt-28 pb-16 lg:pt-36"
+      className="px-frame relative flex flex-col justify-center py-12 md:py-18"
     >
-      {/* ── Grid layout ── */}
-      <div className="flex flex-1 flex-col gap-12 lg:grid lg:grid-cols-12 lg:gap-8 lg:items-center">
-        {/* Copy column */}
-        <div className="lg:col-span-7 xl:col-span-6">
-          <HeroReveal>
-            {/* Kicker */}
-            <p className="label mb-6 flex items-center gap-2">
-              <span className="inline-block size-1.5 bg-accent" aria-hidden />
-              {site.tagline}
-            </p>
+      {/* Subtle grid background */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.06]"
+        aria-hidden
+        style={{
+          backgroundImage:
+            "linear-gradient(var(--fg) 1px,transparent 1px),linear-gradient(90deg,var(--fg) 1px,transparent 1px)",
+          backgroundSize: "32px 32px",
+        }}
+      />
 
-            {/* Headline */}
-            <h1 className="font-serif text-display text-balance">
-              <Emphasis
-                text={site.headline}
-                className="text-accent-ink not-italic font-serif italic"
+      <div className="relative max-w-3xl">
+        <HeroReveal>
+          {/* Header row with Avatar + whoami prompt & Name */}
+          <div className="flex items-center gap-5 sm:gap-6">
+            <div className="relative size-18 sm:size-22 md:size-24 shrink-0 overflow-hidden rounded-full border border-line bg-muted shadow-xs ring-4 ring-muted/60 transition-transform duration-300 hover:scale-105">
+              <Image
+                src={site.avatar}
+                alt={`${site.name} avatar`}
+                width={120}
+                height={120}
+                priority
+                className="h-full w-full object-cover object-center"
               />
-            </h1>
-
-            {/* Intro */}
-            <p className="mt-7 max-w-xl text-[1.0625rem] leading-relaxed text-ink-2 text-pretty">
-              {site.intro}
-            </p>
-
-            {/* CTAs */}
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <ButtonLink href="#work" icon={<ArrowDown size={16} strokeWidth={1.75} />} external={false}>
-                View projects
-              </ButtonLink>
-              {site.resumeUrl ? (
-                <ButtonLink
-                  href={site.resumeUrl}
-                  variant="secondary"
-                  icon={<Download size={16} strokeWidth={1.75} />}
-                  download
-                  external={false}
-                >
-                  Résumé
-                </ButtonLink>
-              ) : (
-                <ButtonLink href="#contact" variant="secondary" external={false}>
-                  Get in touch
-                </ButtonLink>
-              )}
             </div>
+            <div className="min-w-0">
+              <Prompt path="~" command="whoami" className="mb-1 sm:mb-1.5" />
+              <h1 className="text-display font-semibold tracking-tight text-fg truncate">
+                {site.name}
+              </h1>
+            </div>
+          </div>
 
-            {/* Social row */}
-            {activeSocials.length > 0 ? (
-              <ul className="mt-8 flex items-center gap-5" aria-label="Social links">
-                {activeSocials.map((s) => (
-                  <li key={s.label}>
-                    <a
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-sm text-ink-3 transition-colors hover:text-ink"
-                    >
-                      {socialIcon(s.label, 16)}
-                      <span>{s.handle || s.label}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
+          {/* Role + location row */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="font-mono text-[1.05rem] text-accent-ink">
+              {site.role}
+            </span>
+            {site.location ? (
+              <span className="flex items-center gap-1.5 font-mono text-[13px] text-fg-3">
+                <MapPin size={12} strokeWidth={1.75} aria-hidden />
+                {site.location}
+              </span>
             ) : null}
-          </HeroReveal>
-        </div>
+          </div>
 
-        {/* Monogram column */}
-        <div className="lg:col-span-5 xl:col-start-8 xl:col-span-5">
-          <HeroReveal delay={0.18}>
-            <MonogramFigure />
-          </HeroReveal>
-        </div>
-      </div>
+          {/* Headline */}
+          <p className="mt-7 max-w-xl text-[1.15rem] font-medium leading-snug tracking-tight text-fg">
+            <Emphasis
+              text={site.headline}
+              className="text-accent-ink font-medium"
+            />
+          </p>
 
-      {/* Scroll indicator — purely decorative, hidden on mobile. */}
-      <div className="hidden justify-center pt-8 lg:flex" aria-hidden>
-        <span className="flex flex-col items-center gap-2 text-ink-3">
-          <span className="font-mono text-[10px] uppercase tracking-widest">scroll</span>
-          <span className="h-8 w-px bg-ink-3/40" />
-        </span>
+          {/* Intro */}
+          <p className="mt-4 max-w-xl text-[0.975rem] leading-relaxed text-fg-2 text-pretty">
+            {site.intro}
+          </p>
+
+          {/* Output block — quick facts terminal style */}
+          <div className="mt-7 inline-block rounded-lg border border-line bg-muted p-4 font-mono text-[12.5px] leading-6">
+            <div className="flex items-start gap-3 text-fg-3">
+              <Terminal size={14} strokeWidth={1.75} className="mt-1 shrink-0 text-accent" aria-hidden />
+              <div>
+                <p>
+                  <span className="text-path">stack</span>
+                  <span className="text-fg-3"> = </span>
+                  <span className="text-fg-2">["Python", "TypeScript", "SQL", "PyTorch", "Spark", "Next.js"]</span>
+                </p>
+                <p>
+                  <span className="text-path">focus</span>
+                  <span className="text-fg-3"> = </span>
+                  <span className="text-fg-2">"software engineering · big data research · data science"</span>
+                </p>
+                <p>
+                  <span className="text-path">status</span>
+                  <span className="text-fg-3"> = </span>
+                  <span className={site.availability.open ? "text-signal" : "text-fg-3"}>
+                    "{site.availability.label}"
+                  </span>
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* CTAs */}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <ButtonLink
+              href="#projects"
+              icon={<ArrowDown size={15} strokeWidth={1.75} />}
+              external={false}
+            >
+              View projects
+            </ButtonLink>
+            {site.resumeUrl ? (
+              <ButtonLink
+                href={site.resumeUrl}
+                variant="secondary"
+                icon={<Download size={15} strokeWidth={1.75} />}
+                download
+                external={false}
+              >
+                Download résumé
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="#contact" variant="secondary" external={false}>
+                Get in touch
+              </ButtonLink>
+            )}
+          </div>
+
+          {/* Social row */}
+          {activeSocials.length > 0 ? (
+            <ul className="mt-7 flex items-center gap-4" aria-label="Social links">
+              {activeSocials.map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 font-mono text-[12.5px] text-fg-3 transition-colors hover:text-fg"
+                  >
+                    {socialIcon(s.label, 15)}
+                    <span>{s.handle || s.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </HeroReveal>
       </div>
     </section>
   );

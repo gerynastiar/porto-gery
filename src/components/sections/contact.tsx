@@ -1,82 +1,178 @@
-import { Mail, ArrowUpRight, Download } from "lucide-react";
+"use client";
+
+import { useActionState } from "react";
+import { AtSign, MapPin, MessageSquare, Send } from "lucide-react";
 import { site, activeSocials } from "@/content/site";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { ButtonLink } from "@/components/ui/button-link";
-import { socialIcon } from "@/components/ui/brand-icons";
 import { Reveal } from "@/components/ui/reveal";
+import { Prompt } from "@/components/ui/prompt";
+
+type FormState = {
+  status: "idle" | "sending" | "success" | "error";
+  message?: string;
+};
+
+const INITIAL: FormState = { status: "idle" };
+
+async function submitContact(_prev: FormState, fd: FormData): Promise<FormState> {
+  // Replace with actual API call / email service integration
+  await new Promise((r) => setTimeout(r, 900));
+  const name = fd.get("name");
+  const email = fd.get("email");
+  const body = fd.get("message");
+  if (!name || !email || !body) {
+    return { status: "error", message: "All fields are required." };
+  }
+  return { status: "success" };
+}
 
 export function ContactSection() {
+  const [state, action, pending] = useActionState(submitContact, INITIAL);
+
   return (
-    <section id="contact" aria-labelledby="contact-heading" className="shell py-24 md:py-32">
+    <section
+      id="contact"
+      aria-labelledby="contact-heading"
+      className="px-frame border-t border-line py-10 md:py-14"
+    >
       <SectionHeading
-        index="05"
-        label="Contact"
         id="contact-heading"
-        title="Let's talk"
-        intro="Got a project idea, an open role, or just want to say hello? I'm always happy to hear from people who build things."
+        title="Get in touch"
+        intro="Open to interesting projects, full-time roles, or a quick chat. The fastest way is email."
+        path="~/contact"
+        command="send --message"
       />
 
-      <Reveal className="mt-14 grid gap-12 md:grid-cols-12 md:gap-8">
-        {/* Email CTA */}
-        <div className="md:col-span-7">
-          {site.email ? (
-            <>
-              <span className="label mb-4 block">Email</span>
-              <a
-                href={`mailto:${site.email}`}
-                className="group inline-flex items-center gap-3 font-serif text-[1.4rem] leading-tight italic text-ink transition-colors hover:text-accent-ink md:text-[1.8rem]"
-              >
-                {site.email}
-                <Mail size={20} strokeWidth={1.5} className="transition-transform duration-300 group-hover:-translate-y-0.5" />
-              </a>
-            </>
-          ) : (
-            <p className="text-ink-2 text-sm">Email not yet configured — update <code className="font-mono text-xs">src/content/site.ts</code>.</p>
-          )}
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            {site.email ? (
-              <ButtonLink href={`mailto:${site.email}`} icon={<Mail size={16} strokeWidth={1.5} />}>
-                Send an email
-              </ButtonLink>
-            ) : null}
-            {site.resumeUrl ? (
-              <ButtonLink
-                href={site.resumeUrl}
-                variant="secondary"
-                icon={<Download size={16} strokeWidth={1.5} />}
-                download
-                external={false}
-              >
-                Download résumé
-              </ButtonLink>
-            ) : null}
+      <div className="mt-12 grid gap-12 md:grid-cols-12">
+        {/* Info pane */}
+        <Reveal className="md:col-span-4 space-y-7">
+          {/* Prompt identity block */}
+          <div className="rounded-xl border border-line bg-muted p-5 font-mono text-[13px]">
+            <Prompt path="~/contact" command="info" className="mb-4" />
+            <ul className="space-y-2.5 text-fg-2">
+              {site.email ? (
+                <li className="flex items-center gap-3">
+                  <AtSign size={13} strokeWidth={1.75} className="shrink-0 text-accent-ink" aria-hidden />
+                  <a href={`mailto:${site.email}`} className="link-underline hover:text-fg">{site.email}</a>
+                </li>
+              ) : null}
+              {site.location ? (
+                <li className="flex items-center gap-3">
+                  <MapPin size={13} strokeWidth={1.75} className="shrink-0 text-accent-ink" aria-hidden />
+                  <span>{site.location}</span>
+                </li>
+              ) : null}
+              {site.availability.open ? (
+                <li className="flex items-center gap-3">
+                  <MessageSquare size={13} strokeWidth={1.75} className="shrink-0 text-signal" aria-hidden />
+                  <span className="text-signal">{site.availability.label}</span>
+                </li>
+              ) : null}
+            </ul>
           </div>
-        </div>
 
-        {/* Social links */}
-        <div className="md:col-span-4 md:col-start-9">
-          <span className="label mb-4 block">Elsewhere</span>
-          <ul className="divide-y divide-rule border-t border-b border-rule">
-            {activeSocials.map((s) => (
-              <li key={s.label}>
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group flex items-center justify-between py-3.5 text-sm text-ink-2 transition-colors hover:text-ink"
-                >
-                  <span className="flex items-center gap-2.5">
-                    {socialIcon(s.label, 16)}
-                    {s.label}
-                  </span>
-                  <ArrowUpRight size={14} className="text-ink-3 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-ink" />
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Reveal>
+          {/* Socials */}
+          {activeSocials.length > 0 ? (
+            <div>
+              <h3 className="label mb-3">Elsewhere</h3>
+              <ul className="space-y-2">
+                {activeSocials.map((s) => (
+                  <li key={s.label}>
+                    <a
+                      href={s.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center gap-2.5 font-mono text-[13px] text-fg-2 transition-colors hover:text-fg"
+                    >
+                      <span className="truncate">{s.handle || s.label}</span>
+                      <span className="label shrink-0">{s.label}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </Reveal>
+
+        {/* Form pane */}
+        <Reveal delay={0.06} className="md:col-span-7 md:col-start-6">
+          {state.status === "success" ? (
+            <div className="flex flex-col items-start gap-4 rounded-xl border border-signal/30 bg-signal-soft p-6">
+              <Prompt path="~/contact" command="send --done" />
+              <p className="text-[14px] text-fg-2">
+                Message received — I&rsquo;ll get back to you as soon as I can.
+              </p>
+            </div>
+          ) : (
+            <form action={action} className="space-y-4" noValidate>
+              <fieldset disabled={pending} className="space-y-4 disabled:opacity-60">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field id="name" label="Name" type="text" placeholder="Ada Lovelace" required />
+                  <Field id="email" label="Email" type="email" placeholder="ada@example.com" required />
+                </div>
+                <div>
+                  <label htmlFor="message" className="label mb-2 block">
+                    Message
+                  </label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows={5}
+                    placeholder="Tell me about your project…"
+                    required
+                    className="w-full resize-none rounded-xl border border-line bg-muted p-4 font-sans text-[14px] text-fg placeholder:text-fg-3 transition-[border-color] hover:border-line-strong focus:border-accent-ink focus:outline-none"
+                  />
+                </div>
+              </fieldset>
+
+              {state.status === "error" && state.message ? (
+                <p role="alert" className="font-mono text-[12.5px] text-red-400">
+                  {state.message}
+                </p>
+              ) : null}
+
+              <button
+                type="submit"
+                disabled={pending}
+                className="inline-flex items-center gap-2 rounded-lg border border-accent-ink bg-accent-ink px-5 py-2.5 font-mono text-[13.5px] text-white shadow transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <Send size={14} strokeWidth={1.75} aria-hidden />
+                {pending ? "Sending…" : "Send message"}
+              </button>
+            </form>
+          )}
+        </Reveal>
+      </div>
     </section>
+  );
+}
+
+function Field({
+  id,
+  label,
+  type,
+  placeholder,
+  required,
+}: {
+  id: string;
+  label: string;
+  type: string;
+  placeholder: string;
+  required?: boolean;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="label mb-2 block">
+        {label}
+      </label>
+      <input
+        id={id}
+        name={id}
+        type={type}
+        placeholder={placeholder}
+        required={required}
+        className="h-11 w-full rounded-xl border border-line bg-muted px-4 font-sans text-[14px] text-fg placeholder:text-fg-3 transition-[border-color] hover:border-line-strong focus:border-accent-ink focus:outline-none"
+      />
+    </div>
   );
 }

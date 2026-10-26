@@ -1,8 +1,10 @@
+"use client";
+
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, ChevronDown, ChevronUp, ExternalLink, Search, X } from "lucide-react";
 import {
-  featuredProjects,
-  indexProjects,
+  projects,
   projectKindLabel,
   projectStatusLabel,
   type Project,
@@ -15,249 +17,399 @@ import { PlaceholderTag } from "@/components/ui/placeholder-tag";
 import { Reveal } from "@/components/ui/reveal";
 import { GitHubIcon } from "@/components/ui/brand-icons";
 import { pad } from "@/lib/format";
+import { onExplorerCommand } from "@/lib/events";
 
+/* ── Types ────────────────────────────────────────── */
+type Tab = "all" | "featured";
+
+/* ── Derived data ─────────────────────────────────── */
+const ALL_TECHS = Array.from(
+  new Set(projects.flatMap((p) => p.stack))
+).sort();
+
+/* ── Utility ──────────────────────────────────────── */
+function matchesSearch(p: Project, tokens: string[]) {
+  if (!tokens.length) return true;
+  const hay =
+    `${p.title} ${p.summary} ${p.stack.join(" ")} ${p.kind} ${p.year}`.toLowerCase();
+  return tokens.every((t) => hay.includes(t));
+}
+
+/* ══════════════════════════════════════════════════ */
+/*  Section shell — receives events from the palette   */
+/* ══════════════════════════════════════════════════ */
 export function ProjectsSection() {
+  const [tab, setTab] = useState<Tab>("all");
+  const [query, setQuery] = useState("");
+  const [activeTechs, setActiveTechs] = useState<string[]>([]);
+  const [highlightSlug, setHighlightSlug] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+
+  /* Apply events from the command palette / stack chips */
+  useEffect(() => {
+    return onExplorerCommand((cmd) => {
+      switch (cmd.type) {
+        case "reveal":
+          setTab("all");
+          setQuery("");
+          setActiveTechs([]);
+          setHighlightSlug(cmd.slug);
+          sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          setTimeout(() => setHighlightSlug(null), 2200);
+          break;
+        case "filter":
+          setTab("all");
+          setQuery("");
+          setActiveTechs([cmd.tech]);
+          sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          break;
+        case "focus-search":
+          setTab("all");
+          sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          requestAnimationFrame(() => searchRef.current?.focus());
+          break;
+      }
+    });
+  }, []);
+
+  const tokens = useMemo(
+    () =>
+      query
+        .toLowerCase()
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean),
+    [query]
+  );
+
+  const filtered = useMemo(() => {
+    const base = tab === "featured" ? projects.filter((p) => p.featured) : projects;
+    return base
+      .filter((p) => matchesSearch(p, tokens))
+      .filter(
+        (p) =>
+          activeTechs.length === 0 ||
+          activeTechs.every((t) =>
+            p.stack.map((s) => s.toLowerCase()).includes(t.toLowerCase())
+          )
+      );
+  }, [tab, tokens, activeTechs]);
+
+  const toggleTech = useCallback((tech: string) => {
+    setActiveTechs((prev) =>
+      prev.includes(tech) ? prev.filter((t) => t !== tech) : [...prev, tech]
+    );
+  }, []);
+
+  const clearFilters = useCallback(() => {
+    setQuery("");
+    setActiveTechs([]);
+  }, []);
+
+  const hasFilters = query || activeTechs.length > 0;
+
   return (
-    <section id="work" aria-labelledby="work-heading" className="shell py-24 md:py-32">
+    <section
+      ref={sectionRef}
+      id="projects"
+      aria-labelledby="projects-heading"
+      className="px-frame border-t border-line py-10 md:py-14"
+    >
+      {/* ── Heading ── */}
       <SectionHeading
-        index="01"
-        label="Work"
-        id="work-heading"
+        id="projects-heading"
         title="Things I've built"
-        intro="A mix of professional projects, personal tools and experiments. Some are live, some are private — all of them taught me something."
+        intro="Professional work, personal tools and experiments. Some are live, some private — each one taught me something."
+        path="~/projects"
+        command="cat README.md"
       />
 
-      {/* ── Featured projects (varied layout) ── */}
-      <div className="mt-16 space-y-16">
-        {featuredProjects.map((project, i) =>
-          i === 0 ? (
-            <FeaturedLead key={project.slug} project={project} index={i + 1} />
-          ) : (
-            <FeaturedCompact key={project.slug} project={project} index={i + 1} />
-          ),
-        )}
+      {/* ── Toolbar ── */}
+      <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center">
+        {/* Tabs */}
+        <div className="flex h-9 items-center gap-px rounded-lg border border-line bg-muted p-1">
+          {(["all", "featured"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTab(t)}
+              className={`h-7 rounded-md px-3.5 font-mono text-[12.5px] transition-colors ${
+                tab === t
+                  ? "bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08)]"
+                  : "text-fg-3 hover:text-fg"
+              }`}
+            >
+              {t === "all" ? "All projects" : "Featured"}
+            </button>
+          ))}
+        </div>
+
+        {/* Search */}
+        <label className="relative flex flex-1 items-center md:max-w-xs">
+          <Search
+            size={14}
+            strokeWidth={1.75}
+            className="pointer-events-none absolute left-3 text-fg-3"
+            aria-hidden
+          />
+          <input
+            ref={searchRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search projects…"
+            aria-label="Search projects"
+            className="h-9 w-full rounded-lg border border-line bg-muted pl-8 pr-8 font-mono text-[13px] text-fg placeholder:text-fg-3 transition-[border-color] hover:border-line-strong focus:border-accent-ink focus:outline-none"
+          />
+          {query ? (
+            <button
+              type="button"
+              onClick={() => setQuery("")}
+              aria-label="Clear search"
+              className="absolute right-2.5 text-fg-3 hover:text-fg"
+            >
+              <X size={14} strokeWidth={1.75} />
+            </button>
+          ) : null}
+        </label>
+
+        {hasFilters ? (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="flex h-9 items-center gap-1.5 rounded-lg border border-line px-3 font-mono text-[12.5px] text-fg-3 transition-colors hover:bg-muted hover:text-fg"
+          >
+            <X size={13} strokeWidth={1.75} aria-hidden /> Clear filters
+          </button>
+        ) : null}
+
+        <span className="ml-auto hidden font-mono text-[12px] text-fg-3 md:block" aria-live="polite">
+          {filtered.length} project{filtered.length !== 1 ? "s" : ""}
+        </span>
       </div>
 
-      {/* ── Index ── */}
-      {indexProjects.length > 0 ? (
-        <div className="mt-20">
-          <h3 className="label mb-6">More projects</h3>
-          <div className="divide-y divide-rule border-t border-rule">
-            {indexProjects.map((project, i) => (
-              <IndexRow key={project.slug} project={project} index={featuredProjects.length + i + 1} />
+      {/* ── Tech filter chips ── */}
+      <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter by technology">
+        {ALL_TECHS.map((tech) => {
+          const on = activeTechs.includes(tech);
+          return (
+            <button
+              key={tech}
+              type="button"
+              onClick={() => toggleTech(tech)}
+              aria-pressed={on}
+              className={`inline-flex h-7 shrink-0 items-center rounded-full border px-3 font-mono text-[11.5px] transition-colors ${
+                on
+                  ? "border-accent-ink/40 bg-accent-soft text-accent-ink"
+                  : "border-line bg-muted text-fg-3 hover:border-line-strong hover:text-fg"
+              }`}
+            >
+              {tech}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* ── Project grid ── */}
+      {filtered.length === 0 ? (
+        <div className="mt-16 py-8 text-center font-mono text-[13px] text-fg-3">
+          <span className="text-accent-ink">$</span> No matches.{" "}
+          <button onClick={clearFilters} className="underline hover:text-fg">
+            Clear filters
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="mt-10 grid gap-6 lg:grid-cols-2">
+            {(showAll ? filtered : filtered.slice(0, 2)).map((project, i) => (
+              <ProjectCard
+                key={project.slug}
+                project={project}
+                index={i}
+                featured={!!project.featured}
+                highlight={highlightSlug === project.slug}
+              />
             ))}
           </div>
-        </div>
-      ) : null}
+
+          {/* Option to see more / show fewer projects */}
+          {filtered.length > 2 && (
+            <div className="mt-10 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="group inline-flex items-center gap-2 rounded-lg border border-line bg-muted/60 px-5 py-2.5 font-mono text-[13px] font-medium text-fg transition-all hover:border-line-strong hover:bg-muted cursor-pointer shadow-2xs"
+              >
+                {showAll ? (
+                  <>
+                    <span>Show fewer projects</span>
+                    <ChevronUp
+                      size={15}
+                      className="text-fg-3 transition-transform group-hover:-translate-y-0.5"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <span>See more projects ({filtered.length - 2} more)</span>
+                    <ChevronDown
+                      size={15}
+                      className="text-fg-3 transition-transform group-hover:translate-y-0.5"
+                    />
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </>
+      )}
     </section>
   );
 }
 
-/* ────────────────────────── Layouts ────────────────────────── */
-
-function FeaturedLead({ project, index }: { project: Project; index: number }) {
-  return (
-    <Reveal as="article" className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-      {/* Preview */}
-      <div className="lg:col-span-7">
-        <ProjectPreview project={project} large />
-      </div>
-
-      {/* Details */}
-      <div className="flex flex-col justify-center lg:col-span-5">
-        <ProjectMeta project={project} index={index} />
-        <h3 className="mt-4 font-serif text-title">{project.title}</h3>
-        <p className="mt-3 text-ink-2 leading-relaxed">{project.summary}</p>
-
-        <div className="mt-5 space-y-4">
-          <Detail label="Problem">{project.problem}</Detail>
-          <Detail label="My role">{project.contribution}</Detail>
-          {project.decisions.length > 0 ? (
-            <div>
-              <span className="label mb-2 block">Key decisions</span>
-              <ul className="space-y-1.5 text-sm text-ink-2">
-                {project.decisions.map((d, i) => (
-                  <li key={i} className="flex gap-2">
-                    <span className="mt-0.5 shrink-0 text-ink-3 font-mono text-[10px]">{pad(i + 1)}</span>
-                    <span className="leading-relaxed">{d}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-
-        <StackPills stack={project.stack} className="mt-6" />
-        <ProjectLinks project={project} className="mt-6" />
-      </div>
-    </Reveal>
-  );
-}
-
-function FeaturedCompact({ project, index }: { project: Project; index: number }) {
-  return (
-    <Reveal as="article" className="grid gap-8 lg:grid-cols-12 lg:gap-10">
-      <div className="lg:col-span-5 lg:order-2">
-        <ProjectPreview project={project} />
-      </div>
-      <div className="flex flex-col justify-center lg:col-span-7 lg:order-1">
-        <ProjectMeta project={project} index={index} />
-        <h3 className="mt-4 font-serif text-title">{project.title}</h3>
-        <p className="mt-3 text-ink-2 leading-relaxed">{project.summary}</p>
-
-        <Detail label="Problem" className="mt-5">{project.problem}</Detail>
-        <Detail label="My role" className="mt-3">{project.contribution}</Detail>
-
-        {project.decisions.length > 0 ? (
-          <div className="mt-3">
-            <span className="label mb-2 block">Key decisions</span>
-            <ul className="space-y-1.5 text-sm text-ink-2">
-              {project.decisions.slice(0, 2).map((d, i) => (
-                <li key={i} className="flex gap-2">
-                  <span className="mt-0.5 shrink-0 text-ink-3 font-mono text-[10px]">{pad(i + 1)}</span>
-                  <span className="leading-relaxed">{d}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-
-        <StackPills stack={project.stack} className="mt-6" />
-        <ProjectLinks project={project} className="mt-6" />
-      </div>
-    </Reveal>
-  );
-}
-
-function IndexRow({ project, index }: { project: Project; index: number }) {
+/* ══════════════════════════════════════════════════ */
+/*  Project card                                       */
+/* ══════════════════════════════════════════════════ */
+function ProjectCard({
+  project,
+  index,
+  featured,
+  highlight,
+}: {
+  project: Project;
+  index: number;
+  featured: boolean;
+  highlight: boolean;
+}) {
   return (
     <Reveal
+      delay={Math.min(index * 0.04, 0.2)}
       as="article"
-      className="grid items-baseline gap-4 py-5 md:grid-cols-12 md:gap-6"
+      className={`group flex flex-col overflow-hidden rounded-xl border transition-[border-color,box-shadow] duration-300 ${
+        highlight
+          ? "border-accent ring-2 ring-accent/20"
+          : featured
+          ? "border-line hover:border-line-strong hover:shadow-[0_4px_20px_-4px_rgb(0_0_0/0.12)]"
+          : "border-line hover:border-line-strong"
+      }`}
     >
-      <div className="flex items-baseline gap-3 md:col-span-1">
-        <span className="font-mono text-[10px] text-ink-3">{pad(index)}</span>
+      {/* Preview */}
+      <div className="relative bg-muted">
+        <ProjectPreview project={project} large={featured} />
       </div>
-      <div className="md:col-span-3">
-        <h4 className="text-sm font-medium flex items-center gap-2">
-          {project.title}
+
+      {/* Card body */}
+      <div className="flex flex-1 flex-col gap-4 p-5">
+        {/* Meta row */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex h-5 items-center rounded-md border px-2 font-mono text-[11px] font-medium ${
+              project.status === "live"
+                ? "border-signal/25 bg-signal-soft text-signal"
+                : "border-line bg-muted text-fg-3"
+            }`}
+          >
+            {projectStatusLabel[project.status]}
+          </span>
+          <span className="font-mono text-[11px] text-fg-3">
+            {projectKindLabel[project.kind]}
+          </span>
+          <span className="font-mono text-[11px] text-fg-3">{project.year}</span>
           <PlaceholderTag show={project.placeholder} file="projects.ts" />
-        </h4>
-      </div>
-      <p className="text-sm text-ink-2 md:col-span-4">{project.summary}</p>
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 md:col-span-2">
-        <span className="font-mono text-[10px] text-ink-3 uppercase">{project.year}</span>
-        <span className="font-mono text-[10px] text-ink-3 uppercase">{projectKindLabel[project.kind]}</span>
-      </div>
-      <div className="flex items-center gap-3 md:col-span-2 md:justify-end">
-        {project.links.demo ? (
-          <a
-            href={project.links.demo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="label text-accent-ink hover:text-accent flex items-center gap-1"
-          >
-            Demo <ArrowUpRight size={12} />
-          </a>
+        </div>
+
+        {/* Title + summary */}
+        <div>
+          <h3 className="text-[1.05rem] font-semibold text-fg">{project.title}</h3>
+          <p className="mt-1.5 text-[0.875rem] leading-relaxed text-fg-2">{project.summary}</p>
+        </div>
+
+        {/* Key decisions */}
+        {project.decisions.length > 0 ? (
+          <ul className="space-y-1.5">
+            {project.decisions.slice(0, featured ? 3 : 2).map((d, i) => (
+              <li key={i} className="flex gap-2 text-[13px]">
+                <span className="mt-0.5 font-mono text-[11px] text-accent-ink shrink-0">
+                  {pad(i + 1)}
+                </span>
+                <span className="text-fg-2 leading-relaxed">{d}</span>
+              </li>
+            ))}
+          </ul>
         ) : null}
-        {project.links.repo ? (
-          <a
-            href={project.links.repo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-ink-3 hover:text-ink transition-colors"
-            aria-label={`${project.title} GitHub repository`}
-          >
-            <GitHubIcon size={15} />
-          </a>
-        ) : null}
+
+        {/* Stack pills */}
+        <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+          {project.stack.map((t) => (
+            <span key={t} className="tag">{t}</span>
+          ))}
+        </div>
+
+        {/* Links */}
+        <ProjectLinks project={project} />
       </div>
     </Reveal>
   );
 }
 
-/* ────────────────────────── Shared pieces ────────────────────────── */
+/* ── Shared sub-pieces ──────────────────────────── */
 
-function ProjectMeta({ project, index }: { project: Project; index: number }) {
-  return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      <span className="font-mono text-xs text-ink-3">{pad(index)}</span>
-      <span className="font-mono text-[10px] uppercase tracking-wider text-ink-3">
-        {projectKindLabel[project.kind]}
-      </span>
-      <span className="font-mono text-[10px] text-ink-3">{project.year}</span>
-      <span
-        className={`font-mono text-[10px] uppercase tracking-wider ${
-          project.status === "live" ? "text-signal" : "text-ink-3"
-        }`}
-      >
-        {projectStatusLabel[project.status]}
-      </span>
-      <PlaceholderTag show={project.placeholder} file="projects.ts" />
-    </div>
-  );
-}
-
-function Detail({ label, children, className = "" }: { label: string; children: React.ReactNode; className?: string }) {
-  return (
-    <div className={className}>
-      <span className="label mb-1 block">{label}</span>
-      <p className="text-sm text-ink-2 leading-relaxed">{children}</p>
-    </div>
-  );
-}
-
-function StackPills({ stack, className = "" }: { stack: string[]; className?: string }) {
-  return (
-    <ul className={`flex flex-wrap gap-1.5 ${className}`} aria-label="Technologies used">
-      {stack.map((t) => (
-        <li
-          key={t}
-          className="border border-rule px-2 py-0.5 font-mono text-[11px] text-ink-2"
-        >
-          {t}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function ProjectLinks({ project, className = "" }: { project: Project; className?: string }) {
+function ProjectLinks({ project }: { project: Project }) {
   const { demo, repo, writeup } = project.links;
   if (!demo && !repo && !writeup) return null;
   return (
-    <div className={`flex flex-wrap gap-3 ${className}`}>
-      {demo ? <ButtonLink href={demo} variant="secondary">Live demo</ButtonLink> : null}
+    <div className="flex flex-wrap gap-2 border-t border-line pt-4">
+      {demo ? (
+        <ButtonLink href={demo} size="sm" variant="secondary" icon={<ExternalLink size={13} strokeWidth={1.75} />}>
+          Live demo
+        </ButtonLink>
+      ) : null}
       {repo ? (
-        <ButtonLink href={repo} variant="ghost" icon={<GitHubIcon size={15} />}>
+        <ButtonLink href={repo} size="sm" variant="ghost" leadingIcon={<GitHubIcon size={14} />}>
           Source
         </ButtonLink>
       ) : null}
-      {writeup ? <ButtonLink href={writeup} variant="ghost">Write-up</ButtonLink> : null}
+      {writeup ? (
+        <ButtonLink href={writeup} size="sm" variant="ghost">
+          Write-up
+        </ButtonLink>
+      ) : null}
     </div>
   );
 }
 
-/* ────────────────────────── Preview renderers ────────────────────────── */
+/* ── Preview renderers ──────────────────────────── */
 
 function ProjectPreview({ project, large = false }: { project: Project; large?: boolean }) {
   const { preview } = project;
-  const frame = `overflow-hidden border border-rule bg-paper-2 ${large ? "" : ""}`;
+  const headerBar = (
+    <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-2.5">
+      {/* Traffic-light dots — visual only */}
+      <span className="flex gap-1.5" aria-hidden>
+        <span className="size-2.5 rounded-full bg-subtle" />
+        <span className="size-2.5 rounded-full bg-subtle" />
+        <span className="size-2.5 rounded-full bg-subtle" />
+      </span>
+      <span className="ml-2 font-mono text-[11.5px] text-fg-3 truncate">{
+        preview.type === "code" ? preview.filename
+          : preview.type === "endpoints" ? `${project.title} / api`
+          : preview.type === "architecture" ? `${project.title} / arch`
+          : project.title.toLowerCase().replace(/\s+/g, "-")
+      }</span>
+    </div>
+  );
 
   switch (preview.type) {
     case "image":
       return (
-        <div className={`${frame} relative`}>
-          <div className="flex items-center justify-between border-b border-rule px-4 py-2">
-            <span className="label">{project.title}</span>
-            <span className="label">{project.year}</span>
-          </div>
-          <div className="relative aspect-[16/10]">
+        <div>
+          {headerBar}
+          <div className={`relative ${large ? "aspect-[16/9]" : "aspect-[16/10]"}`}>
             <Image
               src={preview.src}
               alt={preview.alt}
               fill
-              sizes="(max-width: 768px) 100vw, 60vw"
+              sizes="(max-width: 1024px) 100vw, 50vw"
               className="object-cover"
               priority={large}
             />
@@ -267,15 +419,15 @@ function ProjectPreview({ project, large = false }: { project: Project; large?: 
 
     case "architecture":
       return (
-        <div className={frame}>
-          <div className="flex items-center justify-between border-b border-rule px-4 py-2">
-            <span className="label">{project.title} / Architecture</span>
-          </div>
-          <div className="dot-grid p-6">
+        <div>
+          {headerBar}
+          <div className="p-6">
             {project.architecture ? (
               <ArchitectureDiagram stages={project.architecture} />
             ) : (
-              <p className="py-8 text-center text-sm text-ink-3">Architecture diagram not yet added.</p>
+              <p className="py-6 text-center font-mono text-[12px] text-fg-3">
+                Architecture diagram not yet added.
+              </p>
             )}
           </div>
         </div>
@@ -283,22 +435,17 @@ function ProjectPreview({ project, large = false }: { project: Project; large?: 
 
     case "endpoints":
       return (
-        <div className={frame}>
-          <div className="flex items-center justify-between border-b border-rule px-4 py-2">
-            <span className="label">{project.title} / API surface</span>
-          </div>
+        <div>
+          {headerBar}
           <EndpointTable endpoints={preview.endpoints} />
         </div>
       );
 
     case "code":
       return (
-        <div className={frame}>
-          <div className="flex items-center justify-between border-b border-rule px-4 py-2">
-            <span className="label">{preview.filename}</span>
-            <span className="label">{preview.language}</span>
-          </div>
-          <pre className="overflow-x-auto p-5 text-[13px] leading-relaxed text-ink-2">
+        <div>
+          {headerBar}
+          <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed text-fg-2">
             <code>{preview.code}</code>
           </pre>
         </div>
@@ -308,32 +455,36 @@ function ProjectPreview({ project, large = false }: { project: Project; large?: 
 
 function ArchitectureDiagram({ stages }: { stages: ArchitectureStage[] }) {
   return (
-    <div className="flex flex-wrap items-start gap-y-6">
+    <div className="flex flex-wrap items-start gap-y-5">
       {stages.map((stage, si) => (
         <div key={si} className="flex items-start">
-          {/* Connector */}
           {si > 0 ? (
-            <div className="mt-6 hidden w-8 shrink-0 sm:flex items-center">
-              <span className="flow-line h-px w-full" />
+            <div className="mt-5 hidden w-7 shrink-0 items-center sm:flex">
+              <span
+                className="h-px w-full"
+                style={{
+                  backgroundImage: "linear-gradient(90deg,var(--line-strong) 50%,transparent 50%)",
+                  backgroundSize: "6px 1px",
+                  backgroundRepeat: "repeat-x",
+                }}
+              />
             </div>
           ) : null}
-
-          {/* Stage */}
-          <div className="min-w-[7rem]">
-            <span className="label mb-3 block">{stage.label}</span>
-            <div className="space-y-2">
+          <div className="min-w-[6.5rem]">
+            <span className="label mb-2.5 block">{stage.label}</span>
+            <div className="space-y-1.5">
               {stage.nodes.map((node, ni) => (
                 <div
                   key={ni}
-                  className={`border px-3 py-2 text-sm ${
+                  className={`rounded-lg border px-3 py-2 text-[13px] ${
                     node.accent
-                      ? "border-accent/40 bg-accent-soft"
-                      : "border-rule bg-paper"
+                      ? "border-accent/30 bg-accent-soft"
+                      : "border-line bg-surface"
                   }`}
                 >
-                  <span className="font-medium text-ink">{node.label}</span>
+                  <span className="font-medium text-fg">{node.label}</span>
                   {node.sub ? (
-                    <span className="mt-0.5 block font-mono text-[10px] text-ink-3">{node.sub}</span>
+                    <span className="mt-0.5 block font-mono text-[10.5px] text-fg-3">{node.sub}</span>
                   ) : null}
                 </div>
               ))}
@@ -349,27 +500,27 @@ function EndpointTable({ endpoints }: { endpoints: Endpoint[] }) {
   const methodColor: Record<string, string> = {
     GET: "text-signal",
     POST: "text-accent-ink",
-    PUT: "text-amber-600 dark:text-amber-400",
-    PATCH: "text-amber-600 dark:text-amber-400",
+    PUT: "text-amber-500",
+    PATCH: "text-amber-500",
     DELETE: "text-red-500",
   };
   return (
     <table className="w-full text-left text-sm">
       <thead>
-        <tr className="border-b border-rule text-ink-3">
+        <tr className="border-b border-line text-fg-3">
           <th className="label px-4 py-2 font-normal">Method</th>
           <th className="label px-4 py-2 font-normal">Path</th>
           <th className="label px-4 py-2 font-normal hidden sm:table-cell">Description</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-rule font-mono text-[12px]">
+      <tbody className="divide-y divide-line font-mono text-[12px]">
         {endpoints.map((ep, i) => (
-          <tr key={i} className="hover:bg-paper-2 transition-colors">
-            <td className={`px-4 py-2.5 font-semibold ${methodColor[ep.method] ?? "text-ink"}`}>
+          <tr key={i} className="transition-colors hover:bg-muted">
+            <td className={`px-4 py-2.5 font-semibold ${methodColor[ep.method] ?? "text-fg"}`}>
               {ep.method}
             </td>
-            <td className="px-4 py-2.5 text-ink">{ep.path}</td>
-            <td className="px-4 py-2.5 text-ink-2 font-sans hidden sm:table-cell">{ep.description}</td>
+            <td className="px-4 py-2.5 text-fg">{ep.path}</td>
+            <td className="px-4 py-2.5 font-sans text-fg-2 hidden sm:table-cell">{ep.description}</td>
           </tr>
         ))}
       </tbody>

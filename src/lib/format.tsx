@@ -10,9 +10,9 @@ export function Emphasis({ text, className }: { text: string; className: string 
     <>
       {parts.map((part, i) =>
         part.startsWith("*") && part.endsWith("*") ? (
-          <em key={i} className={className}>
+          <span key={i} className={className}>
             {part.slice(1, -1)}
-          </em>
+          </span>
         ) : (
           <Fragment key={i}>{part}</Fragment>
         ),

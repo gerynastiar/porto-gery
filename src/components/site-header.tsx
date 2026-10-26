@@ -2,17 +2,14 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { FileText, Menu, Search, X } from "lucide-react";
 import { navigation, site, type SectionId } from "@/content/site";
+import { openCommandPalette } from "@/lib/events";
 import { ThemeToggle } from "./theme-toggle";
+import { CommandPalette } from "./command-palette";
 
-function subscribeScroll(cb: () => void) {
-  window.addEventListener("scroll", cb, { passive: true });
-  return () => window.removeEventListener("scroll", cb);
-}
-
-function useActiveSection(): SectionId | null {
-  const [active, setActive] = useState<SectionId | null>(null);
+function useActiveSection(): SectionId {
+  const [active, setActive] = useState<SectionId>("top");
 
   useEffect(() => {
     const targets = navigation
@@ -25,31 +22,30 @@ function useActiveSection(): SectionId | null {
           if (entry.isIntersecting) setActive(entry.target.id as SectionId);
         }
       },
-      // A thin band across the middle of the viewport decides the active section.
-      { rootMargin: "-45% 0px -54% 0px" },
+      // A thin band across the upper-middle of the viewport decides the active section.
+      { rootMargin: "-35% 0px -60% 0px" },
     );
     targets.forEach((t) => observer.observe(t));
-
-    const onTop = () => {
-      if (window.scrollY < 200) setActive(null);
-    };
-    window.addEventListener("scroll", onTop, { passive: true });
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", onTop);
-    };
+    return () => observer.disconnect();
   }, []);
 
   return active;
 }
 
-export function SiteHeader() {
-  const scrolled = useSyncExternalStore(
-    subscribeScroll,
-    () => window.scrollY > 12,
-    () => false,
+const noopSubscribe = () => () => {};
+
+/** "⌘" on Apple platforms, "Ctrl" elsewhere. Server snapshot is neutral. */
+function useModifierKey() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => (/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent) ? "⌘" : "Ctrl"),
+    () => "Ctrl",
   );
+}
+
+export function SiteHeader() {
   const active = useActiveSection();
+  const modKey = useModifierKey();
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
@@ -63,7 +59,7 @@ export function SiteHeader() {
       }
     };
     const onResize = () => {
-      if (window.innerWidth >= 768) setOpen(false);
+      if (window.innerWidth >= 1024) setOpen(false);
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
@@ -80,46 +76,51 @@ export function SiteHeader() {
   }
 
   return (
-    <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
-        scrolled || open
-          ? "border-b border-rule bg-paper/85 backdrop-blur-md"
-          : "border-b border-transparent bg-transparent"
-      }`}
-    >
-      <div className="shell flex h-16 items-center justify-between gap-6">
-        <a href="#top" className="group flex items-center gap-3" aria-label={`${site.name} — back to top`}>
-          <span className="grid size-9 place-items-center border border-ink font-serif text-lg leading-none italic transition-colors duration-300 group-hover:bg-ink group-hover:text-paper">
-            {site.monogram}
+    <header className="sticky top-0 z-40 border-b border-line bg-surface/80 backdrop-blur-md">
+      <div className="px-frame flex h-14 items-center gap-3">
+        {/* Mark */}
+        <a
+          href="#top"
+          className="group flex shrink-0 items-center gap-2.5 rounded-md"
+          aria-label={`${site.name} — back to top`}
+        >
+          <span
+            aria-hidden
+            className="grid size-7 place-items-center rounded-md bg-fg font-mono text-[12px] font-bold text-surface transition-transform duration-200 group-hover:-rotate-6"
+          >
+            <span className="-mt-px">
+              &gt;<span className="text-accent">_</span>
+            </span>
           </span>
-          <span className="hidden flex-col leading-tight sm:flex">
-            <span className="text-sm font-medium">{site.name}</span>
-            <span className="font-mono text-[11px] text-ink-3">{site.role}</span>
+          <span className="font-mono text-[13px] font-medium text-fg">
+            {site.prompt.host}
+            <span className="text-fg-3">.dev</span>
           </span>
         </a>
 
-        <nav aria-label="Primary" className="hidden md:block">
-          <ul className="flex items-center gap-1">
-            {navigation.map((item, i) => {
+        {/* Desktop navigation - aligned to the right next to actions */}
+        <nav aria-label="Primary" className="ml-auto hidden lg:block">
+          <ul className="flex items-center gap-0.5">
+            {navigation.map((item) => {
               const isActive = active === item.id;
               return (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
                     aria-current={isActive ? "location" : undefined}
-                    className={`relative flex items-baseline gap-1.5 px-3 py-2 text-sm transition-colors ${
-                      isActive ? "text-ink" : "text-ink-2 hover:text-ink"
+                    aria-label={item.label}
+                    className={`relative block rounded-md px-2.5 py-1.5 font-mono text-[12.5px] transition-colors ${
+                      isActive ? "text-fg" : "text-fg-3 hover:text-fg"
                     }`}
                   >
-                    <span className="font-mono text-[10px] text-ink-3">0{i + 1}</span>
-                    {item.label}
                     {isActive ? (
                       <motion.span
                         layoutId="nav-active"
-                        className="absolute inset-x-3 -bottom-px h-px bg-accent"
-                        transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                        className="absolute inset-0 rounded-md border border-line bg-muted"
+                        transition={{ type: "spring", stiffness: 500, damping: 40 }}
                       />
                     ) : null}
+                    <span className="relative">{item.path}</span>
                   </a>
                 </li>
               );
@@ -127,8 +128,54 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1">
+        {/* Divider between nav and actions on desktop */}
+        <span className="hidden lg:block h-4 w-px bg-line" aria-hidden />
+
+        {/* Actions */}
+        <div className="flex items-center gap-2 max-lg:ml-auto">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="Open command palette"
+            aria-keyshortcuts="Control+K Meta+K"
+            className="hidden h-8 w-40 items-center gap-2 rounded-lg border border-line bg-muted px-2.5 text-[13px] text-fg-3 transition-colors hover:border-line-strong hover:text-fg-2 md:flex"
+          >
+            <Search size={14} strokeWidth={1.75} aria-hidden />
+            <span>Search…</span>
+            <span className="ml-auto flex items-center gap-0.5" aria-hidden>
+              <kbd className="kbd">{modKey}</kbd>
+              <kbd className="kbd">K</kbd>
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label="Open command palette"
+            className="grid size-8 place-items-center rounded-lg border border-line text-fg-2 transition-colors hover:bg-muted hover:text-fg md:hidden"
+          >
+            <Search size={15} strokeWidth={1.75} aria-hidden />
+          </button>
+
+          {site.resumeUrl ? (
+            <a
+              href={site.resumeUrl}
+              download
+              className="hidden h-8 items-center gap-1.5 rounded-lg bg-fg px-3 font-mono text-[12px] font-medium text-surface transition-colors hover:bg-fg/85 sm:flex"
+            >
+              <FileText size={13} strokeWidth={2} aria-hidden />
+              resume.pdf
+            </a>
+          ) : (
+            <a
+              href="#contact"
+              className="hidden h-8 items-center gap-1.5 rounded-lg bg-fg px-3 text-[13px] font-medium text-surface transition-colors hover:bg-fg/85 sm:flex"
+            >
+              Get in touch
+            </a>
+          )}
+
           <ThemeToggle />
+
           <button
             ref={menuButton}
             type="button"
@@ -136,9 +183,9 @@ export function SiteHeader() {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
-            className="grid size-9 place-items-center text-ink md:hidden"
+            className="grid size-8 place-items-center rounded-lg border border-line text-fg transition-colors hover:bg-muted lg:hidden"
           >
-            {open ? <X size={20} strokeWidth={1.6} /> : <Menu size={20} strokeWidth={1.6} />}
+            {open ? <X size={16} strokeWidth={1.75} /> : <Menu size={16} strokeWidth={1.75} />}
           </button>
         </div>
       </div>
@@ -151,27 +198,54 @@ export function SiteHeader() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.35 }}
-            className="overflow-hidden border-t border-rule md:hidden"
+            transition={{ duration: 0.25 }}
+            className="overflow-hidden border-t border-line lg:hidden"
           >
-            <ul className="shell py-4">
+            <ul className="px-frame py-2">
               {navigation.map((item, i) => (
-                <li key={item.id} className="border-b border-rule last:border-b-0">
+                <li key={item.id}>
                   <a
                     ref={i === 0 ? firstLink : undefined}
                     href={`#${item.id}`}
                     onClick={() => setOpen(false)}
-                    className="flex items-baseline justify-between py-4 font-serif text-3xl"
+                    aria-current={active === item.id ? "location" : undefined}
+                    className={`flex items-center justify-between rounded-md px-2 py-3 font-mono text-[14px] transition-colors hover:bg-muted ${
+                      active === item.id ? "text-fg" : "text-fg-2"
+                    }`}
                   >
-                    {item.label}
-                    <span className="font-mono text-xs text-ink-3">0{i + 1}</span>
+                    <span>
+                      <span className="mr-2 text-accent-ink">{active === item.id ? "›" : " "}</span>
+                      {item.path}
+                    </span>
+                    <span className="text-[11px] text-fg-3">{item.label}</span>
                   </a>
                 </li>
               ))}
+              <li className="mt-2 border-t border-line pt-3 pb-1 sm:hidden">
+                {site.resumeUrl ? (
+                  <a
+                    href={site.resumeUrl}
+                    download
+                    className="flex h-10 items-center justify-center gap-2 rounded-lg bg-fg font-mono text-[13px] text-surface"
+                  >
+                    <FileText size={14} aria-hidden /> resume.pdf
+                  </a>
+                ) : (
+                  <a
+                    href="#contact"
+                    onClick={() => setOpen(false)}
+                    className="flex h-10 items-center justify-center rounded-lg bg-fg text-sm font-medium text-surface"
+                  >
+                    Get in touch
+                  </a>
+                )}
+              </li>
             </ul>
           </motion.nav>
         ) : null}
       </AnimatePresence>
+
+      <CommandPalette />
     </header>
   );
 }

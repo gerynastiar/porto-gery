@@ -61,7 +61,7 @@ export function MonogramFigure() {
             x="250"
             y="268"
             textAnchor="middle"
-            className="fill-ink font-serif text-[200px] italic"
+            className="fill-fg font-mono text-[180px] font-bold"
             style={{ letterSpacing: "-0.04em" }}
           >
             {site.monogram}

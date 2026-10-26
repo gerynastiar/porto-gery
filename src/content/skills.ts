@@ -123,7 +123,7 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     id: "testing",
-    title: "Testing & Tooling",
+    title: "Tools & Testing",
     summary: "Confidence before merge, consistency after.",
     icon: "flask",
     items: [
@@ -138,17 +138,20 @@ export const skillCategories: SkillCategory[] = [
   },
   {
     id: "data",
-    title: "Data & Automation",
-    summary: "Moving, cleaning and making sense of data.",
+    title: "Data Science & Big Data",
+    summary: "Distributed computing, analytical modeling and ETL pipelines.",
     icon: "chart",
     items: [
+      { name: "Python" },
       { name: "Pandas" },
       { name: "NumPy" },
+      { name: "PyTorch" },
+      { name: "Scikit-Learn" },
+      { name: "Apache Spark" },
       { name: "ETL Pipelines" },
-      { name: "Data Quality" },
+      { name: "SQL & Analytics" },
       { name: "Data Visualization" },
-      { name: "API Integration" },
-      { name: "Python Scripting" },
+      { name: "Big Data Processing" },
     ],
   },
 ];

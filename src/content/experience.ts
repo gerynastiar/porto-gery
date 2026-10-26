@@ -54,7 +54,7 @@ export const experience: ExperienceEntry[] = [
     organization: "[Organisation]",
     description:
       "[One or two sentences on what you own and build here — systems, scope, the kind of problems you solve.]",
-    tags: ["[Tech]", "[Tech]"],
+    tags: ["Python", "TypeScript", "SQL"],
     placeholder: true,
   },
   {

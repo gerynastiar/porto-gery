@@ -1,20 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Instrument_Serif, JetBrains_Mono } from "next/font/google";
+import { Geist, JetBrains_Mono } from "next/font/google";
 import { site } from "@/content/site";
 import { Providers } from "@/components/providers";
+import { CanvasSidebars } from "@/components/canvas-sidebars";
 import "./globals.css";
 
 const geist = Geist({
   variable: "--font-geist",
   subsets: ["latin"],
-  display: "swap",
-});
-
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
   display: "swap",
 });
 
@@ -39,10 +32,12 @@ export const metadata: Metadata = {
   keywords: [
     site.name,
     site.role,
-    "software engineer portfolio",
-    "full-stack developer",
-    "backend engineer",
-    "data engineering",
+    "software engineer",
+    "data scientist",
+    "big data researcher",
+    "machine learning",
+    "data science portfolio",
+    "distributed systems",
   ],
   alternates: { canonical: "/" },
   openGraph: {
@@ -64,8 +59,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f3f0e8" },
-    { media: "(prefers-color-scheme: dark)", color: "#111110" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#08080a" },
   ],
 };
 
@@ -81,19 +76,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${geist.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} antialiased`}
+      className={`${geist.variable} ${jetbrainsMono.variable} antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="min-h-dvh bg-paper text-ink">
+      <body className="min-h-dvh bg-canvas text-fg">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:rounded-md focus:bg-fg focus:px-4 focus:py-2 focus:text-surface"
         >
           Skip to content
         </a>
-        <Providers>{children}</Providers>
+        {/* Canvas sidebars & telemetry in desktop gutters */}
+        <CanvasSidebars />
+        {/* Canvas → centred application window. Gutters stay visible on desktop. */}
+        <div className="relative lg:px-6">
+          <div className="app-frame flex flex-col">
+            <Providers>{children}</Providers>
+          </div>
+        </div>
       </body>
     </html>
   );

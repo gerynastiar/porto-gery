@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { site, activeSocials } from "@/content/site";
+import { navigation, site, activeSocials } from "@/content/site";
 import { socialIcon } from "@/components/ui/brand-icons";
 import { LocalTime } from "@/components/local-time";
+import { Prompt } from "@/components/ui/prompt";
 
 async function CopyrightYear() {
   await io();
@@ -10,85 +11,97 @@ async function CopyrightYear() {
 }
 
 export function SiteFooter() {
-
   return (
-    <footer className="border-t border-rule bg-paper-2/60" aria-label="Site footer">
-      <div className="shell grid gap-8 py-12 md:grid-cols-12 md:gap-6">
-        {/* Branding column */}
+    <footer className="border-t border-line" aria-label="Site footer">
+      <div className="px-frame grid gap-8 py-10 md:grid-cols-12 md:gap-8 md:py-12">
+        {/* Brand column */}
         <div className="md:col-span-4">
-          <span className="grid size-10 place-items-center border border-ink font-serif text-xl italic leading-none">
-            {site.monogram}
-          </span>
-          <p className="mt-4 max-w-xs text-sm text-ink-2 leading-relaxed">
-            {site.name} — {site.role}
+          {/* Terminal mark */}
+          <div className="mb-4 flex items-center gap-2.5">
+            <span
+              aria-hidden
+              className="grid size-8 place-items-center rounded-md bg-fg font-mono text-[11px] font-bold text-surface"
+            >
+              <span className="-mt-px">
+                &gt;<span className="text-accent">_</span>
+              </span>
+            </span>
+            <span className="font-mono text-[13px] font-medium text-fg">
+              {site.prompt.host}
+              <span className="text-fg-3">.dev</span>
+            </span>
+          </div>
+          <p className="max-w-xs text-[13.5px] leading-relaxed text-fg-2">
+            {site.name} &mdash; {site.role}
           </p>
+          <div className="mt-5">
+            <Prompt
+              path="~"
+              command="echo $TIMEZONE"
+              className="mb-2"
+            />
+            <LocalTime timeZone={site.timezone} className="font-mono text-[12.5px] text-fg-3" />
+          </div>
         </div>
 
-        {/* Links */}
-        <nav className="md:col-span-3" aria-label="Footer links">
-          <span className="label mb-3 block">Links</span>
-          <ul className="space-y-2 text-sm text-ink-2">
-            <li>
-              <a href="#work" className="link-underline transition-colors hover:text-ink">
-                Projects
-              </a>
-            </li>
-            <li>
-              <a href="#stack" className="link-underline transition-colors hover:text-ink">
-                Stack
-              </a>
-            </li>
-            <li>
-              <a href="#about" className="link-underline transition-colors hover:text-ink">
-                About
-              </a>
-            </li>
-            <li>
-              <a href="#contact" className="link-underline transition-colors hover:text-ink">
-                Contact
-              </a>
-            </li>
+        {/* Navigation */}
+        <nav className="md:col-span-3 md:col-start-6" aria-label="Footer navigation">
+          <span className="label mb-3 block">Navigate</span>
+          <ul className="space-y-2">
+            {navigation.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  className="group flex items-center gap-2 font-mono text-[13px] text-fg-2 transition-colors hover:text-fg"
+                >
+                  <span className="text-[10px] text-fg-3 transition-colors group-hover:text-accent-ink">
+                    ›
+                  </span>
+                  {item.path}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
 
         {/* Social */}
         <div className="md:col-span-3">
           <span className="label mb-3 block">Elsewhere</span>
-          <ul className="space-y-2 text-sm text-ink-2">
+          <ul className="space-y-2">
             {activeSocials.map((s) => (
               <li key={s.label}>
                 <a
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 transition-colors hover:text-ink"
+                  className="inline-flex items-center gap-2 font-mono text-[13px] text-fg-2 transition-colors hover:text-fg"
                 >
                   {socialIcon(s.label, 14)}
-                  {s.label}
+                  <span>{s.handle || s.label}</span>
                 </a>
               </li>
             ))}
           </ul>
         </div>
-
-        {/* Info */}
-        <div className="md:col-span-2 md:text-right">
-          <span className="label mb-3 block">Local time</span>
-          <LocalTime timeZone={site.timezone} className="text-sm text-ink-2" />
-        </div>
       </div>
 
       {/* Bottom bar */}
-      <div className="shell flex flex-wrap items-center justify-between gap-4 border-t border-rule py-5 text-xs text-ink-3">
-        <span>© <Suspense fallback="2026"><CopyrightYear /></Suspense> {site.name}. All rights reserved.</span>
+      <div className="px-frame flex flex-wrap items-center justify-between gap-4 border-t border-line py-5">
+        <span className="font-mono text-[11.5px] text-fg-3">
+          &copy;{" "}
+          <Suspense fallback="2026">
+            <CopyrightYear />
+          </Suspense>{" "}
+          {site.name}. All rights reserved.
+        </span>
         {site.sourceUrl ? (
           <a
             href={site.sourceUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="link-underline transition-colors hover:text-ink"
+            className="font-mono text-[11.5px] text-fg-3 link-underline hover:text-fg"
           >
-            Source on GitHub
+            View source
           </a>
         ) : null}
       </div>

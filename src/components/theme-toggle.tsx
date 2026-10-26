@@ -15,6 +15,15 @@ function subscribe(callback: () => void) {
   return () => observer.disconnect();
 }
 
+/** Flip the theme and persist it. Shared with the command palette. */
+export function toggleTheme() {
+  const next: Theme = readTheme() === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try {
+    localStorage.setItem("theme", next);
+  } catch {}
+}
+
 /**
  * Light / dark switch. The initial theme is applied by the inline script in
  * the root layout; this component only reads and flips it.
@@ -33,36 +42,28 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
     } catch {}
   }, []);
 
-  function toggle() {
-    const next: Theme = readTheme() === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", next);
-    try {
-      localStorage.setItem("theme", next);
-    } catch {}
-  }
-
   const label =
     theme === null ? "Toggle colour theme" : `Switch to ${theme === "dark" ? "light" : "dark"} theme`;
 
   return (
     <button
       type="button"
-      onClick={toggle}
+      onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className={`relative grid size-9 place-items-center text-ink-2 transition-colors hover:text-ink ${className}`}
+      className={`relative grid size-8 place-items-center rounded-lg border border-line text-fg-2 transition-colors hover:bg-muted hover:text-fg ${className}`}
     >
       <Sun
-        size={17}
-        strokeWidth={1.6}
+        size={15}
+        strokeWidth={1.75}
         aria-hidden
-        className="absolute transition-all duration-500 ease-out-quart dark:scale-50 dark:rotate-90 dark:opacity-0"
+        className="absolute transition-all duration-300 ease-out-quart dark:scale-50 dark:rotate-90 dark:opacity-0"
       />
       <Moon
-        size={16}
-        strokeWidth={1.6}
+        size={14}
+        strokeWidth={1.75}
         aria-hidden
-        className="absolute scale-50 -rotate-90 opacity-0 transition-all duration-500 ease-out-quart dark:scale-100 dark:rotate-0 dark:opacity-100"
+        className="absolute scale-50 -rotate-90 opacity-0 transition-all duration-300 ease-out-quart dark:scale-100 dark:rotate-0 dark:opacity-100"
       />
     </button>
   );

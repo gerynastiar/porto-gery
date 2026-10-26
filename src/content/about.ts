@@ -16,42 +16,44 @@ export type Principle = {
 
 export const about = {
   /** Big pull-quote at the top of the section. Keep it short. */
-  pullQuote: "Good software is mostly good decisions, written down clearly.",
+  pullQuote: "Good software is reliable; great data systems turn complexity into clarity.",
 
   /** 1–3 short paragraphs. */
   background: [
-    "I'm a software engineer based in Indonesia. [Add a sentence on where you started — a degree, a first job, a project that hooked you.]",
-    "Most of my work sits where products meet data: web applications, the APIs behind them, and the automation that moves information between systems people already depend on. I like the unglamorous middle of a system — the schema, the edge cases, the error message someone reads at 2 a.m.",
+    "I'm a software engineer and data scientist / big data researcher based in Indonesia.",
+    "My work bridges production software architecture and large-scale data science — from engineering clean full-stack applications and high-throughput APIs to designing distributed data pipelines, statistical analysis, and machine learning models for research and real-world impact.",
+    "Whether architecting big data processing pipelines, running analytical experiments, or deploying production-ready services, I prioritize clean architecture, reproducibility, and systems that withstand real-world demands.",
   ],
 
   /** How you approach problems — rendered as a numbered list. */
   principles: [
     {
-      title: "Understand the workflow first",
-      body: "Before writing code I want to know who touches the data, what they do with it, and where it currently breaks. The best fix is often smaller than the first idea.",
+      title: "Workflow rigor & deep data understanding",
+      body: "Before writing code or training models, I map the domain workflow and data lineage. Clean data contracts and robust architecture always precede complex algorithms.",
     },
     {
-      title: "Boring, explicit, observable",
-      body: "I prefer well-understood tools, explicit state over clever abstractions, and systems that tell you what they're doing when something goes wrong.",
+      title: "Reproducible, explicit, observable",
+      body: "In both software systems and research experiments, reproducibility is paramount. I prioritize explicit data schemas, typed interfaces, and transparent telemetry so pipelines and findings can be audited with confidence.",
     },
     {
-      title: "Leave it easier to change",
-      body: "Readable code, typed boundaries and a few meaningful tests. Whoever touches it next — including me — should be able to move fast without fear.",
+      title: "Engineering that scales from research to production",
+      body: "Research shouldn't stay trapped in notebooks. I engineer systems with modular pipelines, typed boundaries, and performance benchmarks that deploy seamlessly into production.",
     },
   ] satisfies Principle[],
 
   /** Areas you're actively exploring. */
   interests: [
-    "System design & data modelling",
-    "Developer experience",
-    "Process automation",
-    "Data pipelines & quality",
+    "Big data architectures & distributed computing",
+    "Data science, statistics & machine learning",
+    "Full-stack software engineering & backend systems",
+    "ETL pipelines, data quality & streaming analytics",
+    "Applied research & computational modeling",
   ],
 
-  /** Optional — things outside of work. Remove the array to hide it. */
+  /** Optional — things outside of work. */
   offTheClock: [
-    "[A hobby]",
-    "[Something you're reading or learning]",
-    "[Something you make or play]",
+    "Reading research papers & data publications",
+    "Exploring open-source datasets & tools",
+    "Coffee brewing & side coding experiments",
   ],
 };

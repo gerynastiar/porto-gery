@@ -7,65 +7,65 @@ export function ExperienceSection() {
   if (experience.length === 0) return null;
 
   return (
-    <section id="experience" aria-labelledby="experience-heading" className="shell py-24 md:py-32">
+    <section
+      id="experience"
+      aria-labelledby="experience-heading"
+      className="px-frame border-t border-line py-10 md:py-14"
+    >
       <SectionHeading
-        index="04"
-        label="Log"
         id="experience-heading"
         title="Where I've been"
-        intro="Employment, education and significant projects — in reverse chronological order."
+        intro="Employment, education and certifications — reverse chronological."
+        path="~/log"
       />
 
-      <div className="mt-14 divide-y divide-rule border-t border-b border-rule">
+      <div className="mt-12 divide-y divide-line border-t border-b border-line">
         {experience.map((entry, i) => (
-          <Reveal key={i} as="article" className="grid gap-4 py-6 md:grid-cols-12 md:gap-8">
-            {/* Date & type */}
-            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 md:col-span-3">
-              <span className="font-mono text-xs tabular-nums text-ink-3">
-                {entry.start}
-                {entry.end !== null ? ` – ${entry.end}` : " – Present"}
-              </span>
-              <span className="label">{experienceTypeLabel[entry.type]}</span>
-            </div>
-
-            {/* Content */}
-            <div className="md:col-span-9">
-              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <h3 className="text-sm font-medium">
-                  {entry.href ? (
-                    <a
-                      href={entry.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link-underline"
-                    >
-                      {entry.role}
-                    </a>
-                  ) : (
-                    entry.role
-                  )}
-                </h3>
-                <span className="text-sm text-ink-2">@ {entry.organization}</span>
-                {entry.location ? (
-                  <span className="font-mono text-[10px] text-ink-3">{entry.location}</span>
-                ) : null}
-                <PlaceholderTag show={entry.placeholder} file="experience.ts" />
+          <Reveal key={i} as="article" delay={i * 0.04}>
+            <div className="grid gap-4 py-7 md:grid-cols-12 md:gap-8">
+              {/* Date & type */}
+              <div className="md:col-span-3">
+                <span className="font-mono text-[12px] tabular-nums text-fg-3">
+                  {entry.start}
+                  {entry.end !== null ? ` – ${entry.end}` : " – Present"}
+                </span>
+                <span className="label mt-1 block">{experienceTypeLabel[entry.type]}</span>
               </div>
 
-              <p className="mt-2 text-sm text-ink-2 leading-relaxed">{entry.description}</p>
+              {/* Content */}
+              <div className="md:col-span-9">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 className="font-medium text-fg">
+                    {entry.href ? (
+                      <a
+                        href={entry.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-underline"
+                      >
+                        {entry.role}
+                      </a>
+                    ) : (
+                      entry.role
+                    )}
+                  </h3>
+                  <span className="text-[13.5px] text-fg-2">@ {entry.organization}</span>
+                  {entry.location ? (
+                    <span className="font-mono text-[11px] text-fg-3">{entry.location}</span>
+                  ) : null}
+                  <PlaceholderTag show={entry.placeholder} file="experience.ts" />
+                </div>
 
-              {entry.tags && entry.tags.length > 0 ? (
-                <ul className="mt-3 flex flex-wrap gap-1.5" aria-label="Technologies">
-                  {entry.tags.map((t) => (
-                    <li
-                      key={t}
-                      className="border border-rule px-2 py-px font-mono text-[10px] text-ink-3"
-                    >
-                      {t}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+                <p className="mt-2 text-[13.5px] leading-relaxed text-fg-2">{entry.description}</p>
+
+                {entry.tags && entry.tags.length > 0 ? (
+                  <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="Technologies">
+                    {entry.tags.map((t, i) => (
+                      <li key={`${t}-${i}`} className="tag">{t}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
             </div>
           </Reveal>
         ))}
