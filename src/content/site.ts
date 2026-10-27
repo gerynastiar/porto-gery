@@ -58,7 +58,7 @@ export const site: SiteConfig = {
   monogram: "GN",
   role: "Software Engineer & Data Scientist",
   /** Profile photo path. Drop your photo into public/avatar.png to change it. */
-  avatar: "/avatar.png",
+  avatar: "/final.jpeg",
 
   /** One-line positioning used in the hero kicker and metadata. */
   tagline: "Software engineering, big data analytics & research-driven systems",
@@ -93,10 +93,9 @@ export const site: SiteConfig = {
 
   socials: [
     { label: "GitHub", href: "https://github.com/gerynastiar", handle: "@gerynastiar" },
-    // TODO: add your LinkedIn URL — entries with an empty href are hidden.
-    { label: "LinkedIn", href: "", handle: "" },
-    // { label: "X / Twitter", href: "https://x.com/…", handle: "@…" },
-    // { label: "Blog", href: "https://…" },
+    { label: "LinkedIn", href: "https://linkedin.com/in/gerynastiar", handle: "in/gerynastiar" },
+    { label: "Instagram", href: "https://instagram.com/grynstr", handle: "@grynstr" },
+    { label: "TikTok", href: "https://tiktok.com/@ygerrrrrr", handle: "@ygerrrrrr" },
   ],
 
   /** Terminal prompt identity — purely decorative. */
@@ -114,6 +113,7 @@ export const site: SiteConfig = {
 export const navigation = [
   { id: "top", label: "Home", path: "~/" },
   { id: "projects", label: "Projects", path: "~/projects" },
+  { id: "research", label: "Research", path: "~/research" },
   { id: "stack", label: "Stack", path: "~/stack" },
   { id: "about", label: "About", path: "~/about" },
   { id: "experience", label: "Log", path: "~/log" },

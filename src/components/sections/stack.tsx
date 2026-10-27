@@ -10,6 +10,7 @@ import {
 import { visibleSkillCategories, type SkillIcon } from "@/content/skills";
 import { projectCountFor } from "@/content/projects";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionGrid } from "@/components/ui/section-grid";
 import { Reveal } from "@/components/ui/reveal";
 import { TechIcon } from "@/components/ui/tech-icons";
 
@@ -28,8 +29,9 @@ export function StackSection() {
     <section
       id="stack"
       aria-labelledby="stack-heading"
-      className="px-frame border-t border-line py-10 md:py-14"
+      className="px-frame section-grid relative border-t border-line py-10 md:py-14 overflow-hidden"
     >
+      <SectionGrid />
       <SectionHeading
         id="stack-heading"
         title="Tools of the trade"

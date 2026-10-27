@@ -32,7 +32,7 @@ function useActiveSection(): SectionId {
   return active;
 }
 
-const noopSubscribe = () => () => {};
+const noopSubscribe = () => () => { };
 
 /** "⌘" on Apple platforms, "Ctrl" elsewhere. Server snapshot is neutral. */
 function useModifierKey() {
@@ -94,7 +94,7 @@ export function SiteHeader() {
           </span>
           <span className="font-mono text-[13px] font-medium text-fg">
             {site.prompt.host}
-            <span className="text-fg-3">.dev</span>
+            <span className="text-fg-3">.info</span>
           </span>
         </a>
 
@@ -109,9 +109,8 @@ export function SiteHeader() {
                     href={`#${item.id}`}
                     aria-current={isActive ? "location" : undefined}
                     aria-label={item.label}
-                    className={`relative block rounded-md px-2.5 py-1.5 font-mono text-[12.5px] transition-colors ${
-                      isActive ? "text-fg" : "text-fg-3 hover:text-fg"
-                    }`}
+                    className={`relative block rounded-md px-2.5 py-1.5 font-mono text-[12.5px] transition-colors ${isActive ? "text-fg" : "text-fg-3 hover:text-fg"
+                      }`}
                   >
                     {isActive ? (
                       <motion.span
@@ -209,9 +208,8 @@ export function SiteHeader() {
                     href={`#${item.id}`}
                     onClick={() => setOpen(false)}
                     aria-current={active === item.id ? "location" : undefined}
-                    className={`flex items-center justify-between rounded-md px-2 py-3 font-mono text-[14px] transition-colors hover:bg-muted ${
-                      active === item.id ? "text-fg" : "text-fg-2"
-                    }`}
+                    className={`flex items-center justify-between rounded-md px-2 py-3 font-mono text-[14px] transition-colors hover:bg-muted ${active === item.id ? "text-fg" : "text-fg-2"
+                      }`}
                   >
                     <span>
                       <span className="mr-2 text-accent-ink">{active === item.id ? "›" : " "}</span>

@@ -3,6 +3,7 @@ import { Geist, JetBrains_Mono } from "next/font/google";
 import { site } from "@/content/site";
 import { Providers } from "@/components/providers";
 import { CanvasSidebars } from "@/components/canvas-sidebars";
+import { GutterCreatures } from "@/components/gutter-creatures";
 import "./globals.css";
 
 const geist = Geist({
@@ -68,7 +69,7 @@ export const viewport: Viewport = {
  * Applies the saved theme (or the OS preference) before first paint so there
  * is no flash. Kept tiny and dependency-free on purpose.
  */
-const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"}document.documentElement.setAttribute("data-theme",t)}catch(e){}})()`;
+const themeScript = `(function(){try{var t=localStorage.getItem("theme");if(!t||t==="light"){t="dark";try{localStorage.setItem("theme","dark")}catch(e){}}document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -88,6 +89,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
+        {/* Geckos & butterflies roaming the desktop gutters (behind the sidebar text) */}
+        <GutterCreatures />
         {/* Canvas sidebars & telemetry in desktop gutters */}
         <CanvasSidebars />
         {/* Canvas → centred application window. Gutters stay visible on desktop. */}

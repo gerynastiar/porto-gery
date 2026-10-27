@@ -2,7 +2,15 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, ChevronUp, ExternalLink, Search, X } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  ExternalLink,
+  Search,
+  X,
+} from "lucide-react";
 import {
   projects,
   projectKindLabel,
@@ -12,6 +20,7 @@ import {
   type Endpoint,
 } from "@/content/projects";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionGrid } from "@/components/ui/section-grid";
 import { ButtonLink } from "@/components/ui/button-link";
 import { PlaceholderTag } from "@/components/ui/placeholder-tag";
 import { Reveal } from "@/components/ui/reveal";
@@ -115,13 +124,15 @@ export function ProjectsSection() {
       ref={sectionRef}
       id="projects"
       aria-labelledby="projects-heading"
-      className="px-frame border-t border-line py-10 md:py-14"
+      className="px-frame section-grid relative border-t border-line py-10 md:py-14 overflow-hidden"
     >
+      <SectionGrid />
+
       {/* ── Heading ── */}
       <SectionHeading
         id="projects-heading"
         title="Things I've built"
-        intro="Professional work, personal tools and experiments. Some are live, some private — each one taught me something."
+        intro="Production systems, data pipelines, and developer tooling across software and data engineering."
         path="~/projects"
         command="cat README.md"
       />
@@ -378,50 +389,253 @@ function ProjectLinks({ project }: { project: Project }) {
   );
 }
 
+/* ── Image extraction helper ────────────────────── */
+
+function getProjectImages(project: Project): { src: string; alt: string }[] {
+  const list: { src: string; alt: string }[] = [];
+
+  if (project.images && project.images.length > 0) {
+    for (let i = 0; i < project.images.length; i++) {
+      const item = project.images[i];
+      if (typeof item === "string") {
+        list.push({ src: item, alt: `${project.title} screenshot ${i + 1}` });
+      } else if (item?.src) {
+        list.push({ src: item.src, alt: item.alt || `${project.title} screenshot ${i + 1}` });
+      }
+    }
+  } else if (project.preview.type === "image") {
+    if (project.preview.images && project.preview.images.length > 0) {
+      for (let i = 0; i < project.preview.images.length; i++) {
+        const item = project.preview.images[i];
+        if (typeof item === "string") {
+          list.push({ src: item, alt: `${project.title} screenshot ${i + 1}` });
+        } else if (item?.src) {
+          list.push({ src: item.src, alt: item.alt || `${project.title} screenshot ${i + 1}` });
+        }
+      }
+    } else if (project.preview.src) {
+      list.push({ src: project.preview.src, alt: project.preview.alt || project.title });
+    }
+  }
+
+  return list;
+}
+
+/* ── Screenshot slider with uniform screen ratio ── */
+
+function ProjectImageSlider({
+  images,
+  title,
+  large = false,
+  headerTitle,
+}: {
+  images: { src: string; alt: string }[];
+  title: string;
+  large?: boolean;
+  headerTitle: string;
+}) {
+  const [current, setCurrent] = useState(0);
+  const [touchStart, setTouchStart] = useState<number | null>(null);
+  const [touchDelta, setTouchDelta] = useState(0);
+
+  const prev = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    e?.preventDefault();
+    setCurrent((i) => (i === 0 ? images.length - 1 : i - 1));
+  };
+
+  const next = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    e?.preventDefault();
+    setCurrent((i) => (i === images.length - 1 ? 0 : i + 1));
+  };
+
+  const goTo = (index: number, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    e?.preventDefault();
+    setCurrent(index);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      prev();
+    } else if (e.key === "ArrowRight") {
+      next();
+    }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    setTouchStart(e.touches[0].clientX);
+    setTouchDelta(0);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (touchStart !== null) {
+      setTouchDelta(e.touches[0].clientX - touchStart);
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (touchStart !== null) {
+      if (touchDelta < -40) {
+        setCurrent((i) => (i === images.length - 1 ? 0 : i + 1));
+      } else if (touchDelta > 40) {
+        setCurrent((i) => (i === 0 ? images.length - 1 : i - 1));
+      }
+    }
+    setTouchStart(null);
+    setTouchDelta(0);
+  };
+
+  const hasMultiple = images.length > 1;
+
+  return (
+    <div>
+      {/* Browser mockup header */}
+      <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5">
+        <div className="flex items-center gap-2 truncate">
+          <span className="flex gap-1.5" aria-hidden>
+            <span className="size-2.5 rounded-full bg-subtle" />
+            <span className="size-2.5 rounded-full bg-subtle" />
+            <span className="size-2.5 rounded-full bg-subtle" />
+          </span>
+          <span className="ml-2 font-mono text-[11.5px] text-fg-3 truncate">
+            {headerTitle}
+          </span>
+        </div>
+        {hasMultiple && (
+          <span className="font-mono text-[11px] tabular-nums text-fg-3">
+            {current + 1} / {images.length}
+          </span>
+        )}
+      </div>
+
+      {/* Screen screenshot view — uniform 16:10 aspect ratio */}
+      <div
+        className="group/slider relative aspect-[16/10] w-full overflow-hidden bg-muted select-none"
+        tabIndex={hasMultiple ? 0 : undefined}
+        onKeyDown={hasMultiple ? handleKeyDown : undefined}
+        onTouchStart={hasMultiple ? handleTouchStart : undefined}
+        onTouchMove={hasMultiple ? handleTouchMove : undefined}
+        onTouchEnd={hasMultiple ? handleTouchEnd : undefined}
+        role={hasMultiple ? "region" : undefined}
+        aria-roledescription={hasMultiple ? "carousel" : undefined}
+        aria-label={`${title} screenshot gallery`}
+      >
+        {/* Slides strip */}
+        <div
+          className="flex h-full w-full transition-transform duration-300 ease-out"
+          style={{ transform: `translateX(-${current * 100}%)` }}
+        >
+          {images.map((img, idx) => (
+            <div key={idx} className="relative h-full w-full shrink-0">
+              <Image
+                src={img.src}
+                alt={img.alt}
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover object-top"
+                priority={large && idx === 0}
+              />
+            </div>
+          ))}
+        </div>
+
+        {/* Slide controls */}
+        {hasMultiple && (
+          <>
+            <button
+              type="button"
+              onClick={prev}
+              aria-label="Previous screenshot"
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 z-10 flex size-8 items-center justify-center rounded-full border border-line bg-surface/90 text-fg shadow-xs backdrop-blur-xs transition hover:bg-surface hover:scale-105 active:scale-95 cursor-pointer opacity-90 group-hover/slider:opacity-100"
+            >
+              <ChevronLeft size={16} strokeWidth={2} />
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next screenshot"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 z-10 flex size-8 items-center justify-center rounded-full border border-line bg-surface/90 text-fg shadow-xs backdrop-blur-xs transition hover:bg-surface hover:scale-105 active:scale-95 cursor-pointer opacity-90 group-hover/slider:opacity-100"
+            >
+              <ChevronRight size={16} strokeWidth={2} />
+            </button>
+
+            {/* Dots navigation */}
+            <div className="absolute bottom-2.5 left-0 right-0 z-10 flex items-center justify-center pointer-events-none">
+              <div className="flex items-center gap-1.5 rounded-full border border-line/70 bg-surface/90 px-2.5 py-1 backdrop-blur-xs shadow-2xs pointer-events-auto">
+                {images.length <= 8 ? (
+                  images.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={(e) => goTo(idx, e)}
+                      aria-label={`Go to screenshot ${idx + 1}`}
+                      className={`transition-all duration-200 cursor-pointer ${
+                        idx === current
+                          ? "h-1.5 w-4 rounded-full bg-accent-ink"
+                          : "size-1.5 rounded-full bg-subtle hover:bg-fg-3"
+                      }`}
+                    />
+                  ))
+                ) : (
+                  <span className="font-mono text-[10.5px] font-medium text-fg tabular-nums">
+                    {current + 1} / {images.length}
+                  </span>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ── Preview renderers ──────────────────────────── */
 
 function ProjectPreview({ project, large = false }: { project: Project; large?: boolean }) {
+  const images = getProjectImages(project);
   const { preview } = project;
+
+  const headerTitle =
+    preview.type === "code"
+      ? preview.filename
+      : preview.type === "endpoints"
+      ? `${project.title} / api`
+      : preview.type === "architecture"
+      ? `${project.title} / arch`
+      : project.title.toLowerCase().replace(/\s+/g, "-");
+
+  // If the project has screenshot images, display the slider with uniform aspect ratio
+  if (images.length > 0) {
+    return (
+      <ProjectImageSlider
+        images={images}
+        title={project.title}
+        large={large}
+        headerTitle={headerTitle}
+      />
+    );
+  }
+
   const headerBar = (
     <div className="flex items-center gap-2 border-b border-line bg-surface px-4 py-2.5">
-      {/* Traffic-light dots — visual only */}
       <span className="flex gap-1.5" aria-hidden>
         <span className="size-2.5 rounded-full bg-subtle" />
         <span className="size-2.5 rounded-full bg-subtle" />
         <span className="size-2.5 rounded-full bg-subtle" />
       </span>
-      <span className="ml-2 font-mono text-[11.5px] text-fg-3 truncate">{
-        preview.type === "code" ? preview.filename
-          : preview.type === "endpoints" ? `${project.title} / api`
-          : preview.type === "architecture" ? `${project.title} / arch`
-          : project.title.toLowerCase().replace(/\s+/g, "-")
-      }</span>
+      <span className="ml-2 font-mono text-[11.5px] text-fg-3 truncate">{headerTitle}</span>
     </div>
   );
 
   switch (preview.type) {
-    case "image":
-      return (
-        <div>
-          {headerBar}
-          <div className={`relative ${large ? "aspect-[16/9]" : "aspect-[16/10]"}`}>
-            <Image
-              src={preview.src}
-              alt={preview.alt}
-              fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
-              priority={large}
-            />
-          </div>
-        </div>
-      );
-
     case "architecture":
       return (
         <div>
           {headerBar}
-          <div className="p-6">
+          <div className="aspect-[16/10] overflow-y-auto p-6 flex items-center justify-center bg-muted/30">
             {project.architecture ? (
               <ArchitectureDiagram stages={project.architecture} />
             ) : (
@@ -437,7 +651,9 @@ function ProjectPreview({ project, large = false }: { project: Project; large?: 
       return (
         <div>
           {headerBar}
-          <EndpointTable endpoints={preview.endpoints} />
+          <div className="aspect-[16/10] overflow-y-auto">
+            <EndpointTable endpoints={preview.endpoints} />
+          </div>
         </div>
       );
 
@@ -445,11 +661,14 @@ function ProjectPreview({ project, large = false }: { project: Project; large?: 
       return (
         <div>
           {headerBar}
-          <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-relaxed text-fg-2">
+          <pre className="aspect-[16/10] overflow-auto p-5 font-mono text-[12.5px] leading-relaxed text-fg-2">
             <code>{preview.code}</code>
           </pre>
         </div>
       );
+
+    default:
+      return null;
   }
 }
 

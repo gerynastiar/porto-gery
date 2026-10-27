@@ -1,178 +1,302 @@
 "use client";
 
-import { useActionState } from "react";
-import { AtSign, MapPin, MessageSquare, Send } from "lucide-react";
+import { useState } from "react";
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Mail,
+  MapPin,
+} from "lucide-react";
 import { site, activeSocials } from "@/content/site";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionGrid } from "@/components/ui/section-grid";
 import { Reveal } from "@/components/ui/reveal";
-import { Prompt } from "@/components/ui/prompt";
-
-type FormState = {
-  status: "idle" | "sending" | "success" | "error";
-  message?: string;
-};
-
-const INITIAL: FormState = { status: "idle" };
-
-async function submitContact(_prev: FormState, fd: FormData): Promise<FormState> {
-  // Replace with actual API call / email service integration
-  await new Promise((r) => setTimeout(r, 900));
-  const name = fd.get("name");
-  const email = fd.get("email");
-  const body = fd.get("message");
-  if (!name || !email || !body) {
-    return { status: "error", message: "All fields are required." };
-  }
-  return { status: "success" };
-}
+import {
+  GitHubIcon,
+  LinkedInIcon,
+  InstagramIcon,
+  TikTokIcon,
+  socialIcon,
+} from "@/components/ui/brand-icons";
+import { ButtonLink } from "@/components/ui/button-link";
 
 export function ContactSection() {
-  const [state, action, pending] = useActionState(submitContact, INITIAL);
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (!site.email) return;
+    void navigator.clipboard.writeText(site.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+  };
+
+  const githubSocial = activeSocials.find((s) => s.label.toLowerCase() === "github");
+  const linkedinSocial = activeSocials.find((s) => s.label.toLowerCase() === "linkedin");
+  const instagramSocial = activeSocials.find((s) => s.label.toLowerCase() === "instagram");
+  const tiktokSocial = activeSocials.find((s) => s.label.toLowerCase() === "tiktok");
+  const otherSocials = activeSocials.filter(
+    (s) => !["github", "linkedin", "instagram", "tiktok"].includes(s.label.toLowerCase())
+  );
 
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="px-frame border-t border-line py-10 md:py-14"
+      className="px-frame section-grid relative border-t border-line py-10 md:py-14 overflow-hidden"
     >
+      <SectionGrid />
       <SectionHeading
         id="contact-heading"
         title="Get in touch"
-        intro="Open to interesting projects, full-time roles, or a quick chat. The fastest way is email."
+        intro="Open to full-time roles, engineering collaborations, or technical research discussions. Reach out directly through any of my channels."
         path="~/contact"
-        command="send --message"
+        command="cat channels.json"
       />
 
-      <div className="mt-12 grid gap-12 md:grid-cols-12">
-        {/* Info pane */}
-        <Reveal className="md:col-span-4 space-y-7">
-          {/* Prompt identity block */}
-          <div className="rounded-xl border border-line bg-muted p-5 font-mono text-[13px]">
-            <Prompt path="~/contact" command="info" className="mb-4" />
-            <ul className="space-y-2.5 text-fg-2">
-              {site.email ? (
-                <li className="flex items-center gap-3">
-                  <AtSign size={13} strokeWidth={1.75} className="shrink-0 text-accent-ink" aria-hidden />
-                  <a href={`mailto:${site.email}`} className="link-underline hover:text-fg">{site.email}</a>
-                </li>
-              ) : null}
-              {site.location ? (
-                <li className="flex items-center gap-3">
-                  <MapPin size={13} strokeWidth={1.75} className="shrink-0 text-accent-ink" aria-hidden />
-                  <span>{site.location}</span>
-                </li>
-              ) : null}
-              {site.availability.open ? (
-                <li className="flex items-center gap-3">
-                  <MessageSquare size={13} strokeWidth={1.75} className="shrink-0 text-signal" aria-hidden />
-                  <span className="text-signal">{site.availability.label}</span>
-                </li>
-              ) : null}
-            </ul>
-          </div>
-
-          {/* Socials */}
-          {activeSocials.length > 0 ? (
-            <div>
-              <h3 className="label mb-3">Elsewhere</h3>
-              <ul className="space-y-2">
-                {activeSocials.map((s) => (
-                  <li key={s.label}>
-                    <a
-                      href={s.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-center gap-2.5 font-mono text-[13px] text-fg-2 transition-colors hover:text-fg"
-                    >
-                      <span className="truncate">{s.handle || s.label}</span>
-                      <span className="label shrink-0">{s.label}</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </Reveal>
-
-        {/* Form pane */}
-        <Reveal delay={0.06} className="md:col-span-7 md:col-start-6">
-          {state.status === "success" ? (
-            <div className="flex flex-col items-start gap-4 rounded-xl border border-signal/30 bg-signal-soft p-6">
-              <Prompt path="~/contact" command="send --done" />
-              <p className="text-[14px] text-fg-2">
-                Message received — I&rsquo;ll get back to you as soon as I can.
-              </p>
-            </div>
-          ) : (
-            <form action={action} className="space-y-4" noValidate>
-              <fieldset disabled={pending} className="space-y-4 disabled:opacity-60">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <Field id="name" label="Name" type="text" placeholder="Ada Lovelace" required />
-                  <Field id="email" label="Email" type="email" placeholder="ada@example.com" required />
-                </div>
-                <div>
-                  <label htmlFor="message" className="label mb-2 block">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={5}
-                    placeholder="Tell me about your project…"
-                    required
-                    className="w-full resize-none rounded-xl border border-line bg-muted p-4 font-sans text-[14px] text-fg placeholder:text-fg-3 transition-[border-color] hover:border-line-strong focus:border-accent-ink focus:outline-none"
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {/* ── GitHub Card ── */}
+        {githubSocial && (
+          <Reveal delay={0.04} className="h-full">
+            <a
+              href={githubSocial.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative flex h-full flex-col justify-between rounded-xl border border-line bg-surface/80 p-6 transition-all duration-200 hover:border-line-strong hover:bg-surface hover:shadow-xs"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <div className="flex size-11 items-center justify-center rounded-lg border border-line bg-muted text-fg transition-colors group-hover:border-line-strong">
+                    <GitHubIcon size={20} />
+                  </div>
+                  <ArrowUpRight
+                    size={16}
+                    className="text-fg-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
                   />
                 </div>
-              </fieldset>
-
-              {state.status === "error" && state.message ? (
-                <p role="alert" className="font-mono text-[12.5px] text-red-400">
-                  {state.message}
+                <h3 className="mt-4 text-[1.05rem] font-semibold text-fg">
+                  GitHub
+                </h3>
+                <p className="mt-1 font-mono text-[12px] text-accent-ink">
+                  {githubSocial.handle || "@gerynastiar"}
                 </p>
-              ) : null}
+                <p className="mt-3 text-[13.5px] leading-relaxed text-fg-2">
+                  Repositories, distributed systems experiments, ETL pipelines, and open-source contributions.
+                </p>
+              </div>
+              <div className="mt-6 flex items-center gap-1.5 font-mono text-[12px] font-medium text-fg-3 group-hover:text-fg transition-colors">
+                <span>View repositories</span>
+                <span className="text-accent-ink">→</span>
+              </div>
+            </a>
+          </Reveal>
+        )}
 
-              <button
-                type="submit"
-                disabled={pending}
-                className="inline-flex items-center gap-2 rounded-lg border border-accent-ink bg-accent-ink px-5 py-2.5 font-mono text-[13.5px] text-white shadow transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <Send size={14} strokeWidth={1.75} aria-hidden />
-                {pending ? "Sending…" : "Send message"}
-              </button>
-            </form>
-          )}
-        </Reveal>
+        {/* ── LinkedIn Card ── */}
+        {linkedinSocial && (
+          <Reveal delay={0.08} className="h-full">
+            <a
+              href={linkedinSocial.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative flex h-full flex-col justify-between rounded-xl border border-line bg-surface/80 p-6 transition-all duration-200 hover:border-line-strong hover:bg-surface hover:shadow-xs"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <div className="flex size-11 items-center justify-center rounded-lg border border-line bg-muted text-[#0a66c2] transition-colors group-hover:border-line-strong">
+                    <LinkedInIcon size={20} />
+                  </div>
+                  <ArrowUpRight
+                    size={16}
+                    className="text-fg-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+                  />
+                </div>
+                <h3 className="mt-4 text-[1.05rem] font-semibold text-fg">
+                  LinkedIn
+                </h3>
+                <p className="mt-1 font-mono text-[12px] text-accent-ink">
+                  {linkedinSocial.handle || "in/gerynastiar"}
+                </p>
+                <p className="mt-3 text-[13.5px] leading-relaxed text-fg-2">
+                  Professional timeline, work history, endorsements, and software engineering career updates.
+                </p>
+              </div>
+              <div className="mt-6 flex items-center gap-1.5 font-mono text-[12px] font-medium text-fg-3 group-hover:text-fg transition-colors">
+                <span>Connect on LinkedIn</span>
+                <span className="text-accent-ink">→</span>
+              </div>
+            </a>
+          </Reveal>
+        )}
+
+        {/* ── Instagram Card ── */}
+        {instagramSocial && (
+          <Reveal delay={0.12} className="h-full">
+            <a
+              href={instagramSocial.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative flex h-full flex-col justify-between rounded-xl border border-line bg-surface/80 p-6 transition-all duration-200 hover:border-line-strong hover:bg-surface hover:shadow-xs"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <div className="flex size-11 items-center justify-center rounded-lg border border-line bg-muted text-[#e1306c] transition-colors group-hover:border-line-strong">
+                    <InstagramIcon size={20} />
+                  </div>
+                  <ArrowUpRight
+                    size={16}
+                    className="text-fg-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+                  />
+                </div>
+                <h3 className="mt-4 text-[1.05rem] font-semibold text-fg">
+                  Instagram
+                </h3>
+                <p className="mt-1 font-mono text-[12px] text-accent-ink">
+                  {instagramSocial.handle || "@grynstr"}
+                </p>
+                <p className="mt-3 text-[13.5px] leading-relaxed text-fg-2">
+                  Personal updates, engineering lifestyle, visual highlights, and creative side projects.
+                </p>
+              </div>
+              <div className="mt-6 flex items-center gap-1.5 font-mono text-[12px] font-medium text-fg-3 group-hover:text-fg transition-colors">
+                <span>Follow on Instagram</span>
+                <span className="text-accent-ink">→</span>
+              </div>
+            </a>
+          </Reveal>
+        )}
+
+        {/* ── TikTok Card ── */}
+        {tiktokSocial && (
+          <Reveal delay={0.16} className="h-full">
+            <a
+              href={tiktokSocial.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group relative flex h-full flex-col justify-between rounded-xl border border-line bg-surface/80 p-6 transition-all duration-200 hover:border-line-strong hover:bg-surface hover:shadow-xs"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <div className="flex size-11 items-center justify-center rounded-lg border border-line bg-muted text-fg transition-colors group-hover:border-line-strong">
+                    <TikTokIcon size={20} />
+                  </div>
+                  <ArrowUpRight
+                    size={16}
+                    className="text-fg-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+                  />
+                </div>
+                <h3 className="mt-4 text-[1.05rem] font-semibold text-fg">
+                  TikTok
+                </h3>
+                <p className="mt-1 font-mono text-[12px] text-accent-ink">
+                  {tiktokSocial.handle || "@ygerrrrrr"}
+                </p>
+                <p className="mt-3 text-[13.5px] leading-relaxed text-fg-2">
+                  Short-form tech content, coding breakdowns, project demos, and developer culture.
+                </p>
+              </div>
+              <div className="mt-6 flex items-center gap-1.5 font-mono text-[12px] font-medium text-fg-3 group-hover:text-fg transition-colors">
+                <span>Watch on TikTok</span>
+                <span className="text-accent-ink">→</span>
+              </div>
+            </a>
+          </Reveal>
+        )}
+
+        {/* ── Direct Email Card ── */}
+        {site.email && (
+          <Reveal delay={0.2} className="h-full">
+            <div className="group relative flex h-full flex-col justify-between rounded-xl border border-line bg-surface/80 p-6 transition-all duration-200 hover:border-line-strong hover:bg-surface hover:shadow-xs">
+              <div>
+                <div className="flex items-center justify-between">
+                  <div className="flex size-11 items-center justify-center rounded-lg border border-accent/25 bg-accent-soft text-accent-ink">
+                    <Mail size={19} strokeWidth={1.75} />
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-signal/25 bg-signal-soft px-2.5 py-0.5 font-mono text-[11px] font-medium text-signal">
+                    <span className="size-1.5 rounded-full bg-signal animate-pulse" />
+                    Direct
+                  </span>
+                </div>
+                <h3 className="mt-4 text-[1.05rem] font-semibold text-fg">
+                  Email
+                </h3>
+                <p className="mt-1 font-mono text-[12px] text-accent-ink truncate">
+                  {site.email}
+                </p>
+                <p className="mt-3 text-[13.5px] leading-relaxed text-fg-2">
+                  The most reliable way to reach me for opportunities, contract work, or technical consulting.
+                </p>
+              </div>
+
+              <div className="mt-6 flex flex-wrap items-center gap-2">
+                <ButtonLink
+                  href={`mailto:${site.email}`}
+                  size="sm"
+                  variant="primary"
+                  icon={<Mail size={13} strokeWidth={1.75} />}
+                >
+                  Write email
+                </ButtonLink>
+                <button
+                  type="button"
+                  onClick={copyEmail}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-line bg-muted/60 px-3 font-mono text-[12px] font-medium text-fg-2 hover:bg-muted hover:text-fg transition-colors cursor-pointer"
+                >
+                  {copied ? (
+                    <>
+                      <Check size={13} className="text-signal" />
+                      <span className="text-signal font-semibold">Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={13} />
+                      <span>Copy</span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+          </Reveal>
+        )}
       </div>
-    </section>
-  );
-}
 
-function Field({
-  id,
-  label,
-  type,
-  placeholder,
-  required,
-}: {
-  id: string;
-  label: string;
-  type: string;
-  placeholder: string;
-  required?: boolean;
-}) {
-  return (
-    <div>
-      <label htmlFor={id} className="label mb-2 block">
-        {label}
-      </label>
-      <input
-        id={id}
-        name={id}
-        type={type}
-        placeholder={placeholder}
-        required={required}
-        className="h-11 w-full rounded-xl border border-line bg-muted px-4 font-sans text-[14px] text-fg placeholder:text-fg-3 transition-[border-color] hover:border-line-strong focus:border-accent-ink focus:outline-none"
-      />
-    </div>
+      {/* ── Status & Location terminal bar ── */}
+      <Reveal delay={0.16} className="mt-6">
+        <div className="flex flex-col gap-4 rounded-xl border border-line bg-muted/50 p-5 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-3">
+            <span className="flex size-2 rounded-full bg-signal" />
+            <span className="font-mono text-[13px] text-fg font-medium">
+              {site.availability.label}
+            </span>
+            <span className="hidden sm:inline font-mono text-[12px] text-fg-3">
+              • Typically responds within 24 hours
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-4 font-mono text-[12px] text-fg-3">
+            {site.location && (
+              <span className="flex items-center gap-1.5">
+                <MapPin size={13} strokeWidth={1.75} className="text-accent-ink" />
+                <span>{site.location} ({site.timezone})</span>
+              </span>
+            )}
+            {otherSocials.map((s) => (
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-fg transition-colors"
+              >
+                {socialIcon(s.label, 13)}
+                <span>{s.label}</span>
+                {s.handle ? <span className="text-accent-ink">{s.handle}</span> : null}
+              </a>
+            ))}
+          </div>
+        </div>
+      </Reveal>
+    </section>
   );
 }

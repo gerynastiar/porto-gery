@@ -1,5 +1,6 @@
 import { experience, experienceTypeLabel } from "@/content/experience";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionGrid } from "@/components/ui/section-grid";
 import { PlaceholderTag } from "@/components/ui/placeholder-tag";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -10,8 +11,9 @@ export function ExperienceSection() {
     <section
       id="experience"
       aria-labelledby="experience-heading"
-      className="px-frame border-t border-line py-10 md:py-14"
+      className="px-frame section-grid relative border-t border-line py-10 md:py-14 overflow-hidden"
     >
+      <SectionGrid />
       <SectionHeading
         id="experience-heading"
         title="Where I've been"

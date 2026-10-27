@@ -61,8 +61,19 @@ export type Endpoint = {
   description: string;
 };
 
+export type ProjectImage = {
+  src: string;
+  alt?: string;
+};
+
 export type ProjectPreview =
-  | { type: "image"; src: string; alt: string }
+  | {
+      type: "image";
+      src?: string;
+      alt?: string;
+      /** Array of screenshot images for sliding (unlimited) */
+      images?: (string | ProjectImage)[];
+    }
   | { type: "architecture" }
   | { type: "endpoints"; endpoints: Endpoint[] }
   | { type: "code"; filename: string; language: string; code: string };
@@ -94,6 +105,11 @@ export type Project = {
     /** Longer write-up, blog post, or docs. */
     writeup?: string;
   };
+  /**
+   * Screenshots / photos of the project (unlimited count).
+   * Renders as a screen-screenshot slider with uniform aspect ratio.
+   */
+  images?: (string | ProjectImage)[];
   preview: ProjectPreview;
   /** Optional — shown in the expanded notes (and as preview if chosen). */
   architecture?: ArchitectureStage[];
@@ -125,6 +141,16 @@ export const projects: Project[] = [
     links: {
       repo: "https://github.com/gerynastiar", // TODO: link the real repository
     },
+    images: [
+      {
+        src: "/projects/relay-dashboard.png",
+        alt: "Relay workflow execution dashboard",
+      },
+      {
+        src: "/projects/foundation-ui.png",
+        alt: "Relay UI design system and components",
+      },
+    ],
     preview: {
       type: "image",
       src: "/projects/relay-dashboard.png",
@@ -165,7 +191,21 @@ export const projects: Project[] = [
     ],
     stack: ["Python", "Pandas", "PostgreSQL", "ETL Pipelines", "Data Quality", "Docker"],
     links: {},
-    preview: { type: "architecture" },
+    images: [
+      {
+        src: "/projects/ingest-pipeline.jpg",
+        alt: "Ingest pipeline ETL dashboard showing data transformation stages and database status",
+      },
+      {
+        src: "/projects/relay-dashboard.png",
+        alt: "Data monitoring and execution workflow view",
+      },
+    ],
+    preview: {
+      type: "image",
+      src: "/projects/ingest-pipeline.jpg",
+      alt: "Ingest pipeline dashboard with data transformation metrics and table status",
+    },
     architecture: [
       {
         label: "Sources",
@@ -212,15 +252,20 @@ export const projects: Project[] = [
     ],
     stack: ["Go", "PostgreSQL", "Redis", "REST APIs", "Auth & Authorization", "Docker"],
     links: {},
+    images: [
+      {
+        src: "/projects/gatekeeper-auth.jpg",
+        alt: "Gatekeeper authentication security overview and active API token sessions",
+      },
+      {
+        src: "/projects/relay-dashboard.png",
+        alt: "Access audit logs and security telemetry",
+      },
+    ],
     preview: {
-      type: "endpoints",
-      endpoints: [
-        { method: "POST", path: "/v1/sessions", description: "Exchange credentials for a token pair" },
-        { method: "POST", path: "/v1/sessions/refresh", description: "Rotate refresh token" },
-        { method: "DELETE", path: "/v1/sessions/:id", description: "Revoke a session" },
-        { method: "GET", path: "/v1/users/:id/permissions", description: "Resolved permission set" },
-        { method: "PUT", path: "/v1/roles/:id", description: "Update a role (bumps version)" },
-      ],
+      type: "image",
+      src: "/projects/gatekeeper-auth.jpg",
+      alt: "Gatekeeper security dashboard showing RBAC permissions and session management",
     },
     architecture: [
       { label: "Clients", nodes: [{ label: "Internal apps", sub: "typed SDK" }] },
@@ -256,6 +301,16 @@ export const projects: Project[] = [
       demo: "https://example.com", // TODO
       repo: "https://github.com/gerynastiar", // TODO
     },
+    images: [
+      {
+        src: "/projects/foundation-ui.png",
+        alt: "Documentation page of component library showing UI elements",
+      },
+      {
+        src: "/projects/relay-dashboard.png",
+        alt: "Component integration preview",
+      },
+    ],
     preview: {
       type: "image",
       src: "/projects/foundation-ui.png",
@@ -282,16 +337,20 @@ export const projects: Project[] = [
     links: {
       repo: "https://github.com/gerynastiar", // TODO
     },
+    images: [
+      {
+        src: "/projects/envcheck-cli.jpg",
+        alt: "envcheck CLI schema validation results and error diffs in terminal",
+      },
+      {
+        src: "/projects/relay-dashboard.png",
+        alt: "CI/CD pipeline integration status",
+      },
+    ],
     preview: {
-      type: "code",
-      filename: "env.schema.ts",
-      language: "ts",
-      code: `export default schema({
-  DATABASE_URL: url(),
-  REDIS_URL:    url().optional(),
-  PORT:         port().default(3000),
-  NODE_ENV:     oneOf("development", "production"),
-});`,
+      type: "image",
+      src: "/projects/envcheck-cli.jpg",
+      alt: "envcheck CLI terminal displaying schema validation and error reporting",
     },
     placeholder: true,
   },
@@ -311,7 +370,21 @@ export const projects: Project[] = [
     ],
     stack: ["Python", "Pandas", "API Integration", "Linux"],
     links: {},
-    preview: { type: "architecture" },
+    images: [
+      {
+        src: "/projects/report-mailer.jpg",
+        alt: "Report Mailer dashboard showing automated scheduled cron jobs and rich HTML email analytics",
+      },
+      {
+        src: "/projects/ingest-pipeline.jpg",
+        alt: "API delivery metrics and performance analytics",
+      },
+    ],
+    preview: {
+      type: "image",
+      src: "/projects/report-mailer.jpg",
+      alt: "Report Mailer automated email reporting and analytics dashboard",
+    },
     architecture: [
       { label: "Trigger", nodes: [{ label: "cron", sub: "weekly" }] },
       {
@@ -340,7 +413,21 @@ export const projects: Project[] = [
     links: {
       repo: "https://github.com/gerynastiar", // TODO: link to a PR list or profile filter
     },
-    preview: { type: "architecture" },
+    images: [
+      {
+        src: "/projects/oss-contributions.jpg",
+        alt: "Open-source GitHub workspace showing merged pull requests, code reviews and test suites",
+      },
+      {
+        src: "/projects/foundation-ui.png",
+        alt: "Component library documentation contributions",
+      },
+    ],
+    preview: {
+      type: "image",
+      src: "/projects/oss-contributions.jpg",
+      alt: "Open-source pull requests and code review workspace",
+    },
     placeholder: true,
   },
 ];

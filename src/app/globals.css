@@ -41,6 +41,7 @@
   /* Path blue for prompts. */
   --path: #2563eb;
   --selection: color-mix(in oklab, var(--accent) 22%, transparent);
+  --grid-line: rgba(0, 0, 0, 0.035);
   --frame-shadow:
     0 0 0 1px color-mix(in oklab, var(--fg) 6%, transparent),
     0 20px 60px -20px color-mix(in oklab, var(--fg) 14%, transparent);
@@ -65,6 +66,7 @@
   --signal-soft: color-mix(in oklab, var(--signal) 12%, transparent);
   --path: #7aa2ff;
   --selection: color-mix(in oklab, var(--accent) 30%, transparent);
+  --grid-line: rgba(255, 255, 255, 0.045);
   --frame-shadow:
     0 0 0 1px color-mix(in oklab, white 6%, transparent),
     0 30px 90px -30px rgb(0 0 0 / 0.85);
@@ -116,10 +118,12 @@
   --animate-blob-alt: blob-alt 18s ease-in-out infinite;
 
   @keyframes caret {
+
     0%,
     55% {
       opacity: 1;
     }
+
     56%,
     100% {
       opacity: 0;
@@ -127,21 +131,54 @@
   }
 
   @keyframes blob {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    33%       { transform: translate(24px, -18px) scale(1.06); }
-    66%       { transform: translate(-16px, 12px) scale(0.95); }
+
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+
+    33% {
+      transform: translate(24px, -18px) scale(1.06);
+    }
+
+    66% {
+      transform: translate(-16px, 12px) scale(0.95);
+    }
   }
 
   @keyframes blob-alt {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    40%       { transform: translate(-20px, 24px) scale(1.08); }
-    75%       { transform: translate(18px, -14px) scale(0.93); }
+
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+
+    40% {
+      transform: translate(-20px, 24px) scale(1.08);
+    }
+
+    75% {
+      transform: translate(18px, -14px) scale(0.93);
+    }
   }
 
   @keyframes fade-float {
-    0%, 100% { opacity: var(--float-base, 0.45); transform: translateY(0px); }
-    30%       { opacity: calc(var(--float-base, 0.45) * 1.4); transform: translateY(-5px); }
-    65%       { opacity: calc(var(--float-base, 0.45) * 0.7); transform: translateY(4px); }
+
+    0%,
+    100% {
+      opacity: var(--float-base, 0.45);
+      transform: translateY(0px);
+    }
+
+    30% {
+      opacity: calc(var(--float-base, 0.45) * 1.4);
+      transform: translateY(-5px);
+    }
+
+    65% {
+      opacity: calc(var(--float-base, 0.45) * 0.7);
+      transform: translateY(4px);
+    }
   }
 }
 
@@ -193,6 +230,7 @@
   html {
     scroll-behavior: auto;
   }
+
   *,
   *::before,
   *::after {
@@ -212,11 +250,13 @@
 @utility app-frame {
   position: relative;
   width: 100%;
-  max-width: 68rem; /* 1088px */
+  max-width: 68rem;
+  /* 1088px */
   margin-inline: auto;
   min-height: 100dvh;
   background: var(--surface);
-  @media (width >= 40rem) {
+
+  @media (width >=40rem) {
     border-inline: 1px solid var(--line);
     box-shadow: var(--frame-shadow);
   }
@@ -225,12 +265,23 @@
 /* Horizontal rhythm inside the frame. */
 @utility px-frame {
   padding-inline: 1.25rem;
-  @media (width >= 40rem) {
+
+  @media (width >=40rem) {
     padding-inline: 2rem;
   }
-  @media (width >= 64rem) {
+
+  @media (width >=64rem) {
     padding-inline: 2.5rem;
   }
+}
+
+/* Distinct square engineering grid applied directly to section backgrounds */
+@utility section-grid {
+  position: relative;
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 /* Clean code font annotation matching ~/about style */
@@ -284,6 +335,7 @@
   background-position: 0 100%;
   background-repeat: no-repeat;
   transition: background-size 0.35s var(--ease-out-quart);
+
   &:hover,
   &:focus-visible {
     background-size: 100% 1px;
@@ -293,6 +345,7 @@
 /* Hide scrollbars on horizontally scrolling chip rows. */
 @utility no-scrollbar {
   scrollbar-width: none;
+
   &::-webkit-scrollbar {
     display: none;
   }

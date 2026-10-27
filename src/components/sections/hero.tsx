@@ -5,6 +5,7 @@ import { Emphasis } from "@/lib/format";
 import { ButtonLink } from "@/components/ui/button-link";
 import { socialIcon } from "@/components/ui/brand-icons";
 import { Prompt } from "@/components/ui/prompt";
+import { SectionGrid } from "@/components/ui/section-grid";
 import { HeroReveal } from "./hero-reveal";
 
 export function Hero() {
@@ -12,18 +13,9 @@ export function Hero() {
     <section
       id="top"
       aria-label="Introduction"
-      className="px-frame relative flex flex-col justify-center py-12 md:py-18"
+      className="px-frame section-grid relative flex flex-col justify-center py-12 md:py-18 overflow-hidden"
     >
-      {/* Subtle grid background */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.03] dark:opacity-[0.06]"
-        aria-hidden
-        style={{
-          backgroundImage:
-            "linear-gradient(var(--fg) 1px,transparent 1px),linear-gradient(90deg,var(--fg) 1px,transparent 1px)",
-          backgroundSize: "32px 32px",
-        }}
-      />
+      <SectionGrid />
 
       <div className="relative max-w-3xl">
         <HeroReveal>
@@ -127,7 +119,7 @@ export function Hero() {
 
           {/* Social row */}
           {activeSocials.length > 0 ? (
-            <ul className="mt-7 flex items-center gap-4" aria-label="Social links">
+            <ul className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="Social links">
               {activeSocials.map((s) => (
                 <li key={s.label}>
                   <a

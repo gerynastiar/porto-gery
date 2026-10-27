@@ -1,5 +1,6 @@
 import { about } from "@/content/about";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SectionGrid } from "@/components/ui/section-grid";
 import { Reveal } from "@/components/ui/reveal";
 import { pad } from "@/lib/format";
 
@@ -8,8 +9,9 @@ export function AboutSection() {
     <section
       id="about"
       aria-labelledby="about-heading"
-      className="px-frame border-t border-line py-10 md:py-14"
+      className="px-frame section-grid relative border-t border-line py-10 md:py-14 overflow-hidden"
     >
+      <SectionGrid />
       <SectionHeading
         id="about-heading"
         title="Who I am"
