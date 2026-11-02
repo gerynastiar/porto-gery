@@ -5,7 +5,9 @@ import { useEffect, useRef } from "react";
 /**
  * Gutter creatures
  * ─────────────────
- * Geckos and butterflies drawn as ASCII-glyph tiles on a single fixed canvas.
+ * Sea creatures (sharks + fish) drawn as ASCII-glyph tiles on a single fixed
+ * canvas. Geckos and butterflies are kept as a draft set: flip CREATURE_SET
+ * to "land" to bring them back.
  * They only live in the empty gutters either side of the centred app frame.
  *
  *  - move the pointer near one and it scurries / flutters away
@@ -18,10 +20,13 @@ import { useEffect, useRef } from "react";
 type Rgb = [number, number, number];
 type Region = { x0: number; x1: number };
 
+/** Which creature set is live. The other one stays in the file as a draft. */
+const CREATURE_SET: "sea" | "land" = "land";
+
 const FRAME_W = 1088; // matches max-w-[68rem] of the app frame
 const MIN_VW = 1260; // matches the breakpoint used by CanvasSidebars
-const CW = 7; // tile width (px)
-const CH = 11; // tile height (px)
+const CW = 5; // tile width (px) - high-density micro-glyph grid
+const CH = 8; // tile height (px)
 const GLYPHS = ".tSX%8@#";
 const FRAME_MS = 1000 / 30;
 const INTERACTIVE = "a, button, input, textarea, select, label, summary, [role='button']";
@@ -42,6 +47,15 @@ interface Ripple {
   y: number;
   age: number;
 }
+interface Bubble {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  age: number;
+  maxAge: number;
+  glyph: string;
+}
 interface World {
   vw: number;
   vh: number;
@@ -49,6 +63,7 @@ interface World {
   pointer: { x: number; y: number; on: boolean };
   food: Food[];
   ripples: Ripple[];
+  bubbles: Bubble[];
   time: number;
   pal: Palette;
 }
@@ -145,7 +160,7 @@ class Agent {
     public y: number,
     public region: number,
     public size: number
-  ) {}
+  ) { }
 
   protected steer(
     w: World,
@@ -678,6 +693,588 @@ class Butterfly extends Agent {
   }
 }
 
+/* ───────────────────────────────────── Shark ───────────────────────────────────── */
+
+const SHARK_SPINE = 34;
+
+/** Detailed biological cross-sections (fraction of length, top view):
+ * 0.00: pointed conical rostrum apex
+ * 0.03: expanding snout / ampullae zone
+ * 0.08: nostrils (nares) & jaw start
+ * 0.14: cranial orbit (eyes)
+ * 0.22: gill chamber (5 gill slits)
+ * 0.32: pectoral girdle
+ * 0.42: maximum thoracic girth (anterior to 1st dorsal)
+ * 0.54: abdominal taper
+ * 0.64: pelvic girdle & pelvic fins
+ * 0.74: 2nd dorsal & anal fin zone
+ * 0.84: caudal peduncle narrowing
+ * 0.92: horizontal caudal keels (lateral stabilizer bulge)
+ * 0.97: precaudal pit (pinch notch before tail)
+ * 1.00: caudal fin root
+ */
+const SHARK_PROFILE: [number, number][] = [
+  [0.0, 0.008],
+  [0.03, 0.028],
+  [0.08, 0.052],
+  [0.14, 0.074],
+  [0.22, 0.086],
+  [0.32, 0.096],
+  [0.42, 0.098],
+  [0.54, 0.084],
+  [0.64, 0.065],
+  [0.74, 0.046],
+  [0.84, 0.028],
+  [0.92, 0.034],
+  [0.97, 0.016],
+  [1.0, 0.01],
+];
+
+function sharkHalfWidth(s: number) {
+  for (let i = 1; i < SHARK_PROFILE.length; i++) {
+    const [s1, w1] = SHARK_PROFILE[i];
+    if (s <= s1) {
+      const [s0, w0] = SHARK_PROFILE[i - 1];
+      return w0 + ((w1 - w0) * (s - s0)) / (s1 - s0);
+    }
+  }
+  return SHARK_PROFILE[SHARK_PROFILE.length - 1][1];
+}
+
+class Shark extends Agent {
+  private xs: number[] = [];
+  private ys: number[] = [];
+  private phase = rand(0, 6);
+  private seed = Math.floor(rand(1, 999));
+  private bubbleTimer = 0;
+
+  constructor(x: number, y: number, region: number, size: number) {
+    super(x, y, region, size);
+    const seg = this.size / (SHARK_SPINE - 1);
+    for (let i = 0; i < SHARK_SPINE; i++) {
+      this.xs.push(this.x - Math.cos(this.heading) * seg * i);
+      this.ys.push(this.y - Math.sin(this.heading) * seg * i);
+    }
+  }
+
+  update(w: World, dt: number) {
+    const s = this.steer(w, dt, { turn: 1.6, fleeR: 130, foodR: 440, wander: 3.2 });
+    // Continuous carangiform swimming propulsion with burst when chasing or fleeing
+    const goal = s.fleeing ? 135 : s.target ? 52 : 36;
+    const step = this.advance(dt, goal, w);
+    this.phase += step * 0.085 + dt * 1.4;
+
+    if (s.target && s.dist < 16) {
+      w.food = w.food.filter((f) => f !== s.target);
+      // Feeding flurry bubbles
+      for (let k = 0; k < 4; k++) {
+        w.bubbles.push({
+          x: this.x + rand(-6, 6),
+          y: this.y + rand(-6, 6),
+          vx: rand(-12, 12),
+          vy: -rand(14, 30),
+          age: 0,
+          maxAge: rand(0.8, 1.6),
+          glyph: Math.random() < 0.5 ? "o" : "°",
+        });
+      }
+    }
+
+    // Emit gentle wake bubbles from tail
+    this.bubbleTimer += dt;
+    if (this.bubbleTimer > (s.fleeing ? 0.08 : 0.22) && w.bubbles.length < 50) {
+      this.bubbleTimer = 0;
+      const tl = SHARK_SPINE - 1;
+      w.bubbles.push({
+        x: this.xs[tl] + (Math.random() - 0.5) * 8,
+        y: this.ys[tl] + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 6,
+        vy: -rand(8, 22),
+        age: 0,
+        maxAge: rand(0.9, 1.8),
+        glyph: Math.random() < 0.6 ? "." : "°",
+      });
+    }
+
+    const seg = this.size / (SHARK_SPINE - 1);
+    this.xs[0] = this.x;
+    this.ys[0] = this.y;
+    for (let i = 1; i < SHARK_SPINE; i++) {
+      const dx = this.xs[i] - this.xs[i - 1];
+      const dy = this.ys[i] - this.ys[i - 1];
+      const d = Math.hypot(dx, dy) || 1;
+      this.xs[i] = this.xs[i - 1] + (dx / d) * seg;
+      this.ys[i] = this.ys[i - 1] + (dy / d) * seg;
+    }
+  }
+
+  draw(ctx: CanvasRenderingContext2D, w: World) {
+    const L = this.size;
+    const N = SHARK_SPINE;
+    const { accent, gray, fg } = w.pal;
+    const amp = L * 0.042 * clamp(this.speed / 40, 0.45, 1.55);
+
+    // Spine undulation: head remains stable while amplitude increases toward the caudal fin
+    const rx: number[] = [];
+    const ry: number[] = [];
+    const tx: number[] = [];
+    const ty: number[] = [];
+    for (let i = 0; i < N; i++) {
+      const a = Math.max(0, i - 1);
+      const b = Math.min(N - 1, i + 1);
+      let dx = this.xs[a] - this.xs[b];
+      let dy = this.ys[a] - this.ys[b];
+      const d = Math.hypot(dx, dy) || 1;
+      dx /= d;
+      dy /= d;
+      tx.push(dx);
+      ty.push(dy);
+      const wave = Math.sin(this.phase - i * 0.46) * amp * (0.08 + Math.pow(i / N, 1.8) * 1.95);
+      rx.push(this.xs[i] - dy * wave);
+      ry.push(this.ys[i] + dx * wave);
+    }
+
+    // Fin array: [ax, ay, bx, by, radius, type (0=leading edge, 1=cartilage ray, 2=blacktip)]
+    const fins: [number, number, number, number, number, number][] = [];
+    const beat = Math.sin(this.phase * 0.55);
+
+    // Pectoral fins: broad, falcate fins with fanned internal rays
+    for (const sg of [1, -1]) {
+      const node = 10; // pectoral girdle ~ 0.30 L
+      const s = node / (N - 1);
+      const nx = -ty[node] * sg;
+      const ny = tx[node] * sg;
+      const hw = sharkHalfWidth(s) * L * 0.88;
+      const rootX = rx[node] + nx * hw;
+      const rootY = ry[node] + ny * hw;
+
+      // Leading edge ray with black tip
+      const leadReach = 0.22 * L * (1 + beat * 0.06);
+      const leadSweep = 0.17 * L;
+      const tipX = rootX + nx * leadReach - tx[node] * leadSweep;
+      const tipY = rootY + ny * leadReach - ty[node] * leadSweep;
+      fins.push([rootX, rootY, tipX, tipY, Math.max(3.2, L * 0.022), 0]);
+      // Blacktip apex
+      fins.push([tipX, tipY, tipX - tx[node] * L * 0.03, tipY - ty[node] * L * 0.03, Math.max(2.5, L * 0.018), 2]);
+
+      // 4 internal fin rays (ceratotrichia) fanning toward the trailing edge
+      for (const [rFrac, sFrac] of [
+        [0.85, 0.75],
+        [0.68, 0.55],
+        [0.5, 0.35],
+        [0.32, 0.18],
+      ]) {
+        const mx = rootX + nx * (leadReach * rFrac) - tx[node] * (leadSweep + (1 - rFrac) * L * 0.1);
+        const my = rootY + ny * (leadReach * rFrac) - ty[node] * (leadSweep + (1 - rFrac) * L * 0.1);
+        fins.push([rootX, rootY, mx, my, Math.max(2.0, L * 0.014), 1]);
+      }
+
+      // Pelvic fins at node ~21 (~0.62 L)
+      const pNode = 21;
+      const pNx = -ty[pNode] * sg;
+      const pNy = tx[pNode] * sg;
+      const pHw = sharkHalfWidth(pNode / (N - 1)) * L * 0.85;
+      const pRootX = rx[pNode] + pNx * pHw;
+      const pRootY = ry[pNode] + pNy * pHw;
+      const pTipX = pRootX + pNx * L * 0.08 - tx[pNode] * L * 0.09;
+      const pTipY = pRootY + pNy * L * 0.08 - ty[pNode] * L * 0.09;
+      fins.push([pRootX, pRootY, pTipX, pTipY, Math.max(2.2, L * 0.015), 0]);
+      // Pelvic claspers
+      fins.push([pTipX, pTipY, pTipX - tx[pNode] * L * 0.04, pTipY - ty[pNode] * L * 0.04, Math.max(1.8, L * 0.012), 1]);
+    }
+
+    // Heterocercal Caudal Fin (Tail):
+    // Epicercal (upper) lobe: long, swept back at ~36° with subterminal notch & black tip
+    // Hypocercal (lower) lobe: stout, swept back at ~-35°
+    const tl = N - 1;
+    let bx = rx[tl] - rx[tl - 3];
+    let by = ry[tl] - ry[tl - 3];
+    const bd = Math.hypot(bx, by) || 1;
+    bx /= bd;
+    by /= bd;
+    const sway = Math.sin(this.phase - N * 0.46) * 0.28;
+
+    const addTailLobe = (ang: number, len: number, isAccent: number, isTip: boolean) => {
+      const c = Math.cos(ang + sway);
+      const s = Math.sin(ang + sway);
+      const dx = bx * c - by * s;
+      const dy = bx * s + by * c;
+      const mx = rx[tl] + dx * len * 0.52 * L;
+      const my = ry[tl] + dy * len * 0.52 * L;
+      const ex = rx[tl] + dx * len * L;
+      const ey = ry[tl] + dy * len * L;
+      fins.push([rx[tl], ry[tl], mx, my, Math.max(2.8, L * 0.018), isAccent]);
+      fins.push([mx, my, ex, ey, Math.max(2.2, L * 0.014), isTip ? 2 : isAccent]);
+    };
+
+    // Upper caudal lobe fan with subterminal notch
+    addTailLobe(0.68, 0.24, 0, true); // leading edge with black tip
+    addTailLobe(0.58, 0.21, 1, false);
+    addTailLobe(0.48, 0.18, 1, false);
+    addTailLobe(0.36, 0.15, 1, false);
+    addTailLobe(0.24, 0.12, 1, false);
+
+    // Lower caudal lobe fan
+    addTailLobe(-0.55, 0.15, 0, true); // ventral leading edge
+    addTailLobe(-0.42, 0.13, 1, false);
+    addTailLobe(-0.28, 0.1, 1, false);
+
+    // Cranial sensory organs:
+    // Rostral ampullae of Lorenzini (electro-receptors)
+    const ampullae: [number, number][] = [-1, 1].flatMap((sg) => [
+      [rx[0] + tx[0] * L * 0.016 + -ty[0] * sg * L * 0.012, ry[0] + ty[0] * L * 0.016 + tx[0] * sg * L * 0.012],
+      [rx[1] + tx[1] * L * 0.012 + -ty[1] * sg * L * 0.022, ry[1] + ty[1] * L * 0.012 + tx[1] * sg * L * 0.022],
+    ]);
+
+    // Nostrils (nares)
+    const nostrils: [number, number][] = [-1, 1].map((sg) => [
+      rx[1] + -ty[1] * sg * L * 0.028 + tx[1] * L * 0.02,
+      ry[1] + tx[1] * sg * L * 0.028 + ty[1] * L * 0.02,
+    ]);
+
+    // Eyes with dark orbital ring and glowing slit pupil
+    const eyeNode = 4; // ~0.12 L
+    const eyes: [number, number][] = [-1, 1].map((sg) => [
+      rx[eyeNode] + -ty[eyeNode] * sg * sharkHalfWidth(eyeNode / (N - 1)) * L * 0.74,
+      ry[eyeNode] + tx[eyeNode] * sg * sharkHalfWidth(eyeNode / (N - 1)) * L * 0.74,
+    ]);
+
+    // Bounding box in cells
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    const grow = (x: number, y: number) => {
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+    };
+    for (let i = 0; i < N; i++) grow(rx[i], ry[i]);
+    for (const f of fins) {
+      grow(f[0], f[1]);
+      grow(f[2], f[3]);
+    }
+    const pad = L * 0.12 + CW * 2;
+    const c0 = Math.max(0, Math.floor((minX - pad) / CW));
+    const c1 = Math.floor((maxX + pad) / CW);
+    const r0 = Math.max(0, Math.floor((minY - pad) / CH));
+    const r1 = Math.floor((maxY + pad) / CH);
+
+    for (let row = r0; row <= r1; row++) {
+      for (let col = c0; col <= c1; col++) {
+        const cx = (col + 0.5) * CW;
+        const cy = (row + 0.5) * CH;
+
+        // 1. Eyes: pupil '@' inside dark orbital brow 'O'
+        let done = false;
+        for (const [ex, ey] of eyes) {
+          const d = Math.hypot(cx - ex, cy - ey);
+          if (d < CW * 0.65) {
+            paint(ctx, col, row, fg, 0.9, "@", accent, 0.95);
+            done = true;
+            break;
+          }
+          if (d < CW * 1.35) {
+            paint(ctx, col, row, fg, 0.45, "O", fg, 0.85);
+            done = true;
+            break;
+          }
+        }
+        if (done) continue;
+
+        // 2. Nostrils (nares)
+        for (const [nx, ny] of nostrils) {
+          if (Math.hypot(cx - nx, cy - ny) < CW * 0.65) {
+            paint(ctx, col, row, fg, 0.6, "'", fg, 0.95);
+            done = true;
+            break;
+          }
+        }
+        if (done) continue;
+
+        // 3. Ampullae of Lorenzini (snout sensory pores)
+        for (const [ax, ay] of ampullae) {
+          if (Math.hypot(cx - ax, cy - ay) < CW * 0.7) {
+            paint(ctx, col, row, gray, 0.35, ".", accent, 0.8);
+            done = true;
+            break;
+          }
+        }
+        if (done) continue;
+
+        // 4. Body geometry: find nearest spine segment
+        let bestR = Infinity;
+        let bestS = 0;
+        let across = 0;
+        for (let i = 0; i < N - 1; i++) {
+          const d = segDist(cx, cy, rx[i], ry[i], rx[i + 1], ry[i + 1]);
+          const s = (i + segT) / (N - 1);
+          const ratio = d / (sharkHalfWidth(s) * L);
+          if (ratio < bestR) {
+            bestR = ratio;
+            bestS = s;
+            const cross = (cx - rx[i]) * (ry[i + 1] - ry[i]) - (cy - ry[i]) * (rx[i + 1] - rx[i]);
+            across = cross > 0 ? ratio : -ratio;
+          }
+        }
+
+        if (bestR < 1 - 0.08 * hash(col, row, this.seed)) {
+          const ab = Math.abs(across);
+          // Countershading: deep charcoal dorsal shading transitioning to pale ventral belly
+          const shade = 1 - bestR * bestR * 0.75;
+          let tile: Rgb = gray;
+          let tileA = 0.32 + 0.45 * shade;
+          let glyph = pickGlyph(shade, col, row, this.seed);
+          let ink: Rgb = fg;
+          let inkA = 0.5;
+
+          // A. Countershaded belly (white underside showing along flanks)
+          if (ab > 0.82) {
+            tileA = 0.12 + 0.12 * hash(col, row, this.seed + 3);
+            glyph = hash(col, row, this.seed + 5) > 0.5 ? ":" : ".";
+            inkA = 0.4;
+          }
+          // B. 1st Dorsal Fin: tall triangular blade with apex and free trailing rear tip
+          else if (bestS > 0.34 && bestS < 0.49 && ab < 0.32 * (1 - (bestS - 0.34) * 1.3)) {
+            tile = accent;
+            tileA = 0.65 - (bestS - 0.34) * 0.8;
+            if (bestS > 0.44) {
+              glyph = ">"; // trailing rear tip notch
+              inkA = 0.95;
+            } else if (bestS < 0.38) {
+              glyph = "^"; // sharp leading apex
+              inkA = 0.9;
+            } else {
+              glyph = "A";
+              inkA = 0.85;
+            }
+          }
+          // C. 2nd Dorsal Fin
+          else if (bestS > 0.68 && bestS < 0.75 && ab < 0.28) {
+            tile = accent;
+            tileA = 0.48;
+            glyph = "^";
+            inkA = 0.8;
+          }
+          // D. Anal Fin
+          else if (bestS > 0.76 && bestS < 0.81 && ab < 0.25) {
+            tile = accent;
+            tileA = 0.35;
+            glyph = "v";
+            inkA = 0.7;
+          }
+          // E. Five distinct Gill Slits along the neck flank
+          else if (bestS > 0.19 && bestS < 0.3 && ab > 0.42 && ab < 0.88 && ((bestS - 0.19) / 0.022) % 1 < 0.42) {
+            tile = fg;
+            tileA = 0.42;
+            glyph = across > 0 ? ")" : "(";
+            ink = accent;
+            inkA = 0.95;
+          }
+          // F. Lateral Line (linea lateralis) sensory canal
+          else if (bestS > 0.14 && bestS < 0.82 && Math.abs(ab - 0.56) < 0.06) {
+            glyph = "-";
+            tileA *= 0.65;
+            ink = accent;
+            inkA = 0.85;
+          }
+          // G. Caudal Keels: lateral horizontal stabilizers on the peduncle
+          else if (bestS > 0.86 && bestS < 0.95 && ab > 0.35 && ab < 0.9) {
+            glyph = "=";
+            tile = accent;
+            tileA = 0.45;
+            inkA = 0.75;
+          }
+          // H. Midline dorsal ridge
+          else if (ab < 0.09 && bestS > 0.04 && bestS < 0.94) {
+            glyph = "|";
+            inkA = 0.65;
+          }
+          // I. Subterminal mouth & serrated teeth
+          else if (bestS > 0.08 && bestS < 0.16 && ab > 0.22 && ab < 0.62) {
+            glyph = hash(col, row, this.seed + 2) > 0.5 ? "^" : "v";
+            ink = fg;
+            inkA = 0.85;
+          }
+          // J. Placoid scales (dermal denticles)
+          else if (hash(col, row, this.seed + 7) > 0.68) {
+            glyph = hash(col, row, this.seed + 8) > 0.5 ? "v" : "'";
+            inkA = 0.55;
+          }
+
+          paint(ctx, col, row, tile, tileA, glyph, ink, inkA);
+          continue;
+        }
+
+        // 5. Fin rays & blacktip markings
+        for (const f of fins) {
+          if (segDist(cx, cy, f[0], f[1], f[2], f[3]) < f[4]) {
+            const isTip = f[5] === 2;
+            const isRay = f[5] === 1;
+            const finTile = isTip ? fg : isRay ? accent : gray;
+            const finTileA = isTip ? 0.7 : isRay ? 0.35 : 0.25;
+            const finGlyph = isTip ? "#" : lineGlyph(f[2] - f[0], f[3] - f[1]);
+            const finInk = isTip ? accent : fg;
+            paint(ctx, col, row, finTile, finTileA, finGlyph, finInk, 0.75);
+            break;
+          }
+        }
+      }
+    }
+  }
+}
+
+/* ───────────────────────────────────── Fish ───────────────────────────────────── */
+
+class Fish extends Agent {
+  private phase = rand(0, 6);
+  private seed = Math.floor(rand(1, 999));
+  private variant = Math.random() < 0.5 ? 0 : 1;
+  private bubbleTimer = 0;
+
+  update(w: World, dt: number) {
+    const s = this.steer(w, dt, { turn: 3.5, fleeR: 110, foodR: 320, wander: 6.5 });
+    let goal = s.fleeing ? 130 : 34;
+    let rate = s.fleeing ? 18 : 7;
+    if (s.target && s.dist < 16) {
+      goal = 8;
+      rate = 10; // nibbling motion
+      s.target.nectar -= dt;
+    }
+    this.advance(dt, goal, w);
+    const reg = w.regions[this.region];
+    const inset = this.size * 0.7;
+    if (reg.x1 - reg.x0 > inset * 2) this.x = clamp(this.x, reg.x0 + inset, reg.x1 - inset);
+    this.phase += dt * rate;
+
+    // Emitting micro-bubbles when swimming or excited
+    this.bubbleTimer += dt;
+    if (this.bubbleTimer > (s.fleeing ? 0.15 : 0.45) && w.bubbles.length < 50) {
+      this.bubbleTimer = 0;
+      w.bubbles.push({
+        x: this.x - Math.cos(this.heading) * this.size * 0.4 + (Math.random() - 0.5) * 4,
+        y: this.y - Math.sin(this.heading) * this.size * 0.4 + (Math.random() - 0.5) * 4,
+        vx: (Math.random() - 0.5) * 5,
+        vy: -rand(6, 18),
+        age: 0,
+        maxAge: rand(0.7, 1.4),
+        glyph: ".",
+      });
+    }
+  }
+
+  draw(ctx: CanvasRenderingContext2D, w: World) {
+    const S = this.size;
+    const { accent, gray, fg } = w.pal;
+    const cos = Math.cos(this.heading);
+    const sin = Math.sin(this.heading);
+    const extent = S * 0.9;
+    const c0 = Math.max(0, Math.floor((this.x - extent) / CW));
+    const c1 = Math.floor((this.x + extent) / CW);
+    const r0 = Math.max(0, Math.floor((this.y - extent) / CH));
+    const r1 = Math.floor((this.y + extent) / CH);
+    const eyeV = S * 0.08;
+
+    for (let row = r0; row <= r1; row++) {
+      for (let col = c0; col <= c1; col++) {
+        const dx = (col + 0.5) * CW - this.x;
+        const dy = (row + 0.5) * CH - this.y;
+        const u = dx * cos + dy * sin; // longitudinal axis (+ forward)
+        const v = -dx * sin + dy * cos; // lateral axis
+        const a = u / S;
+
+        // Tail harmonic wave
+        const vv = v - Math.sin(this.phase - a * 6.2) * S * 0.07 * (1 - smoothstep(-0.55, 0.12, a));
+        const av = Math.abs(vv);
+
+        // 1. Eye: bright golden iris with dark pupil
+        const ed = Math.hypot(u - S * 0.32, av - eyeV);
+        if (ed < CW * 0.55) {
+          paint(ctx, col, row, fg, 0.9, "@", accent, 0.95);
+          continue;
+        }
+        if (ed < CW * 1.1) {
+          paint(ctx, col, row, accent, 0.45, "o", fg, 0.85);
+          continue;
+        }
+
+        // 2. Operculum (curved gill cover plate)
+        if (a > 0.18 && a < 0.24 && av > CW * 0.4 && av < S * 0.15) {
+          paint(ctx, col, row, gray, 0.3, ")", accent, 0.9);
+          continue;
+        }
+
+        // 3. Pectoral fins fanning outward behind gills
+        const pa = a - 0.1;
+        if (pa < 0 && pa > -0.22 && av > S * 0.12 && av < S * (0.16 + 0.14 * (-pa / 0.22))) {
+          paint(ctx, col, row, accent, 0.32, lineGlyph(-1, vv > 0 ? 1 : -1), fg, 0.7);
+          continue;
+        }
+
+        // 4. Spiny Dorsal fin ridge
+        if (a > -0.25 && a < 0.1 && av < S * 0.04) {
+          paint(ctx, col, row, accent, 0.5, a > -0.05 ? "^" : "/", fg, 0.8);
+          continue;
+        }
+
+        // 5. Anal fin (ventral rear)
+        if (a > -0.45 && a < -0.28 && av < S * 0.035) {
+          paint(ctx, col, row, accent, 0.35, "v", fg, 0.75);
+          continue;
+        }
+
+        // 6. Main body: streamlined fusiform profile
+        const t = 1 - 2 * a * (2 * a);
+        if (a > -0.46 && a < 0.52 && t > 0) {
+          const hw = S * 0.21 * Math.pow(t, 0.68) * (0.5 + 0.5 * smoothstep(-0.46, 0.0, a));
+          if (av < hw) {
+            const shade = 1 - (av / hw) * (av / hw) * 0.75;
+            // Variant 0: disruptive coral reef stripes; Variant 1: silver lateral line
+            const stripe =
+              this.variant === 0
+                ? Math.floor((a + 1) * 8.5) % 2 === 0
+                : Math.abs(av - hw * 0.5) < hw * 0.18;
+            const tile = stripe ? accent : gray;
+            const tileA = (stripe ? 0.55 : 0.3) + 0.2 * shade;
+            let glyph = av > hw * 0.82 ? "." : pickGlyph(shade, col, row, this.seed);
+            let inkA = 0.55;
+
+            // Mouth
+            if (a > 0.46 && av < hw * 0.5) {
+              glyph = "-";
+              inkA = 0.95;
+            }
+            // Scales
+            else if (a > -0.32 && a < 0.18 && av < hw * 0.85 && (col + row) % 2 === 0) {
+              glyph = "c";
+              inkA = 0.6;
+            }
+
+            paint(ctx, col, row, tile, tileA, glyph, fg, inkA);
+            continue;
+          }
+        }
+
+        // 7. Homocercal Forked Tail Fin (upper and lower lobes)
+        if (a <= -0.4 && a > -0.78) {
+          const k = (-0.4 - a) / 0.38;
+          const fw = S * (0.03 + 0.22 * k);
+          if (av < fw && av > fw * 0.12 * (1 - k)) {
+            const isUpper = vv > 0;
+            paint(ctx, col, row, accent, 0.38, lineGlyph(-1, isUpper ? 1 : -1), fg, 0.75);
+          }
+        }
+      }
+    }
+  }
+}
+
+interface Creature {
+  update(w: World, dt: number): void;
+  draw(ctx: CanvasRenderingContext2D, w: World): void;
+}
+
 /* ───────────────────────────────────── Engine ───────────────────────────────────── */
 
 function setup(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced: boolean) {
@@ -688,11 +1285,11 @@ function setup(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced
     pointer: { x: -999, y: -999, on: false },
     food: [],
     ripples: [],
+    bubbles: [],
     time: 0,
     pal: readPalette(),
   };
-  const geckos: Gecko[] = [];
-  const butterflies: Butterfly[] = [];
+  const creatures: Creature[] = [];
   let raf = 0;
   let last = 0;
   let acc = 0;
@@ -701,17 +1298,25 @@ function setup(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced
   const active = () => w.regions.length === 2;
 
   const spawn = () => {
-    geckos.length = 0;
-    butterflies.length = 0;
+    creatures.length = 0;
     if (!active()) return;
     w.regions.forEach((reg, i) => {
       const L = clamp((reg.x1 - reg.x0) * 0.55, 60, 125);
       const place = () => [rand(reg.x0 + 20, reg.x1 - 20), rand(w.vh * 0.15, w.vh * 0.85)];
-      const [gx, gy] = place();
-      geckos.push(new Gecko(gx, gy, i, clamp(L * 1.2, 70, 150)));
-      for (let k = 0; k < 2; k++) {
-        const [bx, by] = place();
-        butterflies.push(new Butterfly(bx, by, i, clamp(L * 0.9, 54, 110)));
+      if (CREATURE_SET === "sea") {
+        const [sx, sy] = place();
+        creatures.push(new Shark(sx, sy, i, clamp(L * 1.8, 110, 200)));
+        for (let k = 0; k < 3; k++) {
+          const [fx, fy] = place();
+          creatures.push(new Fish(fx, fy, i, clamp(L * 0.55, 36, 68)));
+        }
+      } else {
+        const [gx, gy] = place();
+        creatures.push(new Gecko(gx, gy, i, clamp(L * 1.2, 70, 150)));
+        for (let k = 0; k < 2; k++) {
+          const [bx, by] = place();
+          creatures.push(new Butterfly(bx, by, i, clamp(L * 0.9, 54, 110)));
+        }
       }
     });
   };
@@ -729,9 +1334,10 @@ function setup(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced
     spawn();
     w.food = [];
     w.ripples = [];
+    w.bubbles = [];
 
     const mono = getComputedStyle(document.body).getPropertyValue("--font-jetbrains-mono").trim();
-    ctx.font = `9px ${mono ? mono + ", " : ""}ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.font = `7px ${mono ? mono + ", " : ""}ui-monospace, SFMono-Regular, Menlo, monospace`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     render();
@@ -762,23 +1368,36 @@ function setup(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced
       }
     }
 
+    // Bubbles
+    for (const b of w.bubbles) {
+      const t = b.age / b.maxAge;
+      const alpha = (1 - t) * 0.55;
+      const col = Math.floor(b.x / CW);
+      const row = Math.floor(b.y / CH);
+      paint(ctx, col, row, w.pal.gray, 0.0, b.glyph, w.pal.accent, alpha);
+    }
+
     for (const f of w.food) {
       const pulse = 0.6 + 0.4 * Math.sin(w.time * 5 + f.x);
       paint(ctx, Math.floor(f.x / CW), Math.floor(f.y / CH), w.pal.accent, 0.35 * pulse + 0.25, "*", w.pal.fg, 0.85);
     }
 
-    for (const g of geckos) g.draw(ctx, w);
-    for (const b of butterflies) b.draw(ctx, w);
+    for (const c of creatures) c.draw(ctx, w);
   };
 
   const step = (dt: number) => {
     w.time += dt;
-    for (const g of geckos) g.update(w, dt);
-    for (const b of butterflies) b.update(w, dt);
+    for (const c of creatures) c.update(w, dt);
     for (const f of w.food) f.life -= dt;
     w.food = w.food.filter((f) => f.life > 0 && f.nectar > 0);
     for (const r of w.ripples) r.age += dt;
     w.ripples = w.ripples.filter((r) => r.age < 1.4);
+    for (const b of w.bubbles) {
+      b.age += dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+    }
+    w.bubbles = w.bubbles.filter((b) => b.age < b.maxAge);
   };
 
   const loop = (now: number) => {
@@ -813,6 +1432,19 @@ function setup(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced
     w.food.push({ x: e.clientX, y: e.clientY, life: 30, nectar: 1.8 });
     if (w.food.length > 6) w.food.shift();
     w.ripples.push({ x: e.clientX, y: e.clientY, age: 0 });
+
+    // Spawn burst of water bubbles at click position
+    for (let k = 0; k < 5; k++) {
+      w.bubbles.push({
+        x: e.clientX + rand(-8, 8),
+        y: e.clientY + rand(-8, 8),
+        vx: rand(-10, 10),
+        vy: -rand(15, 35),
+        age: 0,
+        maxAge: rand(1.0, 2.2),
+        glyph: Math.random() < 0.4 ? "o" : Math.random() < 0.7 ? "°" : ".",
+      });
+    }
   };
 
   const themeObserver = new MutationObserver(() => {
