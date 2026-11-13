@@ -25,7 +25,7 @@ export function SectionHeading({ id, title, intro, path, command, aside }: Secti
           <Prompt path={path} command={command} className="mb-3" />
         ) : (
           <p className="mb-3 font-mono text-[12.5px] leading-6 text-fg-3" aria-hidden>
-            <span className="text-accent-ink">#</span> {path}
+            {path}
           </p>
         )}
         <h2 id={id} className="text-headline font-semibold text-balance text-fg">

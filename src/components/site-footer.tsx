@@ -28,7 +28,7 @@ export function SiteFooter() {
             </span>
             <span className="font-mono text-[13px] font-medium text-fg">
               {site.prompt.host}
-              <span className="text-fg-3">.dev</span>
+              <span className="text-fg-3">.info</span>
             </span>
           </div>
           <p className="max-w-xs text-[13.5px] leading-relaxed text-fg-2">
@@ -48,19 +48,23 @@ export function SiteFooter() {
         <nav className="md:col-span-3 md:col-start-6" aria-label="Footer navigation">
           <span className="label mb-3 block">Navigate</span>
           <ul className="space-y-2">
-            {navigation.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={`#${item.id}`}
-                  className="group flex items-center gap-2 font-mono text-[13px] text-fg-2 transition-colors hover:text-fg"
-                >
-                  <span className="text-[10px] text-fg-3 transition-colors group-hover:text-accent-ink">
-                    ›
-                  </span>
-                  {item.path}
-                </a>
-              </li>
-            ))}
+            {navigation.map((item) => {
+              const hasExplicitHref = "href" in item && Boolean(item.href);
+              const href = hasExplicitHref ? (item.href as string) : `/#${item.id}`;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={href}
+                    className="group flex items-center gap-2 font-mono text-[13px] text-fg-2 transition-colors hover:text-fg"
+                  >
+                    <span className="text-[10px] text-fg-3 transition-colors group-hover:text-accent-ink">
+                      ›
+                    </span>
+                    {item.path}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
 
@@ -94,7 +98,7 @@ export function SiteFooter() {
           </Suspense>{" "}
           {site.name}. All rights reserved.
         </span>
-        {site.sourceUrl ? (
+        {/* {site.sourceUrl ? (
           <a
             href={site.sourceUrl}
             target="_blank"
@@ -103,7 +107,7 @@ export function SiteFooter() {
           >
             View source
           </a>
-        ) : null}
+        ) : null} */}
       </div>
     </footer>
   );

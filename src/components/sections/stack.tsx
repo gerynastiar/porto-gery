@@ -37,6 +37,7 @@ export function StackSection() {
         title="Tools of the trade"
         intro="Organised by role, not importance. The ×n count next to an item is the number of projects on this site that list it — evidence over self-assessment."
         path="~/stack"
+        command="cat stack.json"
       />
 
       <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

@@ -83,7 +83,7 @@ export const site: SiteConfig = {
   },
 
   /** Leave "" to hide every email element. */
-  email: "hello@example.com", // TODO: replace with your real email
+  email: "grynstr17@gmail.com", // TODO: replace with your real email
 
   /** Path in /public or absolute URL. `null` hides every résumé button. */
   resumeUrl: null, // e.g. "/resume.pdf"
@@ -95,7 +95,7 @@ export const site: SiteConfig = {
     { label: "GitHub", href: "https://github.com/gerynastiar", handle: "@gerynastiar" },
     { label: "LinkedIn", href: "https://linkedin.com/in/gerynastiar", handle: "in/gerynastiar" },
     { label: "Instagram", href: "https://instagram.com/grynstr", handle: "@grynstr" },
-    { label: "TikTok", href: "https://tiktok.com/@ygerrrrrr", handle: "@ygerrrrrr" },
+    { label: "TikTok", href: "https://tiktok.com/@ygerrrrrrr", handle: "@ygerrrrrrr" },
   ],
 
   /** Terminal prompt identity — purely decorative. */
@@ -113,10 +113,12 @@ export const site: SiteConfig = {
 export const navigation = [
   { id: "top", label: "Home", path: "~/" },
   { id: "projects", label: "Projects", path: "~/projects" },
+  { id: "experience", label: "Log", path: "~/log" },
   { id: "research", label: "Research", path: "~/research" },
+  { id: "certifications", label: "Certs", path: "~/certs" },
+  { id: "achievements", label: "Awards", path: "~/awards" },
   { id: "stack", label: "Stack", path: "~/stack" },
   { id: "about", label: "About", path: "~/about" },
-  { id: "experience", label: "Log", path: "~/log" },
   { id: "contact", label: "Contact", path: "~/contact" },
 ] as const;
 

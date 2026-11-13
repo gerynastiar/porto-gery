@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { FileText, Menu, Search, X } from "lucide-react";
 import { navigation, site, type SectionId } from "@/content/site";
@@ -10,9 +11,16 @@ import { CommandPalette } from "./command-palette";
 
 function useActiveSection(): SectionId {
   const [active, setActive] = useState<SectionId>("top");
+  const pathname = usePathname();
 
   useEffect(() => {
+    if (pathname === "/certifications") {
+      setActive("certifications");
+      return;
+    }
+
     const targets = navigation
+      .filter((n) => !("href" in n && Boolean(n.href)))
       .map((n) => document.getElementById(n.id))
       .filter((el): el is HTMLElement => el !== null);
 
@@ -27,7 +35,7 @@ function useActiveSection(): SectionId {
     );
     targets.forEach((t) => observer.observe(t));
     return () => observer.disconnect();
-  }, []);
+  }, [pathname]);
 
   return active;
 }
@@ -49,6 +57,8 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const firstLink = useRef<HTMLAnchorElement>(null);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   useEffect(() => {
     if (!open) return;
@@ -80,7 +90,7 @@ export function SiteHeader() {
       <div className="px-frame flex h-14 items-center gap-3">
         {/* Mark */}
         <a
-          href="#top"
+          href={isHome ? "#top" : "/"}
           className="group flex shrink-0 items-center gap-2.5 rounded-md"
           aria-label={`${site.name} — back to top`}
         >
@@ -103,10 +113,16 @@ export function SiteHeader() {
           <ul className="flex items-center gap-0.5">
             {navigation.map((item) => {
               const isActive = active === item.id;
+              const hasExplicitHref = "href" in item && Boolean(item.href);
+              const href = hasExplicitHref
+                ? (item.href as string)
+                : isHome
+                  ? `#${item.id}`
+                  : `/#${item.id}`;
               return (
                 <li key={item.id}>
                   <a
-                    href={`#${item.id}`}
+                    href={href}
                     aria-current={isActive ? "location" : undefined}
                     aria-label={item.label}
                     className={`relative block rounded-md px-2.5 py-1.5 font-mono text-[12.5px] transition-colors ${isActive ? "text-fg" : "text-fg-3 hover:text-fg"
@@ -155,7 +171,7 @@ export function SiteHeader() {
             <Search size={15} strokeWidth={1.75} aria-hidden />
           </button>
 
-          {site.resumeUrl ? (
+          {/* {site.resumeUrl ? (
             <a
               href={site.resumeUrl}
               download
@@ -171,7 +187,7 @@ export function SiteHeader() {
             >
               Get in touch
             </a>
-          )}
+          )} */}
 
           <ThemeToggle />
 
@@ -201,24 +217,32 @@ export function SiteHeader() {
             className="overflow-hidden border-t border-line lg:hidden"
           >
             <ul className="px-frame py-2">
-              {navigation.map((item, i) => (
-                <li key={item.id}>
-                  <a
-                    ref={i === 0 ? firstLink : undefined}
-                    href={`#${item.id}`}
-                    onClick={() => setOpen(false)}
-                    aria-current={active === item.id ? "location" : undefined}
-                    className={`flex items-center justify-between rounded-md px-2 py-3 font-mono text-[14px] transition-colors hover:bg-muted ${active === item.id ? "text-fg" : "text-fg-2"
-                      }`}
-                  >
-                    <span>
-                      <span className="mr-2 text-accent-ink">{active === item.id ? "›" : " "}</span>
-                      {item.path}
-                    </span>
-                    <span className="text-[11px] text-fg-3">{item.label}</span>
-                  </a>
-                </li>
-              ))}
+              {navigation.map((item, i) => {
+                const hasExplicitHref = "href" in item && Boolean(item.href);
+                const href = hasExplicitHref
+                  ? (item.href as string)
+                  : isHome
+                    ? `#${item.id}`
+                    : `/#${item.id}`;
+                return (
+                  <li key={item.id}>
+                    <a
+                      ref={i === 0 ? firstLink : undefined}
+                      href={href}
+                      onClick={() => setOpen(false)}
+                      aria-current={active === item.id ? "location" : undefined}
+                      className={`flex items-center justify-between rounded-md px-2 py-3 font-mono text-[14px] transition-colors hover:bg-muted ${active === item.id ? "text-fg" : "text-fg-2"
+                        }`}
+                    >
+                      <span>
+                        <span className="mr-2 text-accent-ink">{active === item.id ? "›" : " "}</span>
+                        {item.path}
+                      </span>
+                      <span className="text-[11px] text-fg-3">{item.label}</span>
+                    </a>
+                  </li>
+                );
+              })}
               <li className="mt-2 border-t border-line pt-3 pb-1 sm:hidden">
                 {site.resumeUrl ? (
                   <a

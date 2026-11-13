@@ -19,6 +19,7 @@ export function ExperienceSection() {
         title="Where I've been"
         intro="Employment, education and certifications — reverse chronological."
         path="~/log"
+        command="cat timeline.log"
       />
 
       <div className="mt-12 divide-y divide-line border-t border-b border-line">
@@ -60,13 +61,14 @@ export function ExperienceSection() {
 
                 <p className="mt-2 text-[13.5px] leading-relaxed text-fg-2">{entry.description}</p>
 
+                {/* Tags
                 {entry.tags && entry.tags.length > 0 ? (
                   <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="Technologies">
                     {entry.tags.map((t, i) => (
                       <li key={`${t}-${i}`} className="tag">{t}</li>
                     ))}
                   </ul>
-                ) : null}
+                ) : null} */}
               </div>
             </div>
           </Reveal>

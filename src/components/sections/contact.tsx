@@ -213,10 +213,10 @@ export function ContactSection() {
                   <div className="flex size-11 items-center justify-center rounded-lg border border-accent/25 bg-accent-soft text-accent-ink">
                     <Mail size={19} strokeWidth={1.75} />
                   </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-signal/25 bg-signal-soft px-2.5 py-0.5 font-mono text-[11px] font-medium text-signal">
+                  {/* <span className="inline-flex items-center gap-1.5 rounded-full border border-signal/25 bg-signal-soft px-2.5 py-0.5 font-mono text-[11px] font-medium text-signal">
                     <span className="size-1.5 rounded-full bg-signal animate-pulse" />
                     Direct
-                  </span>
+                  </span> */}
                 </div>
                 <h3 className="mt-4 text-[1.05rem] font-semibold text-fg">
                   Email
@@ -265,12 +265,12 @@ export function ContactSection() {
       <Reveal delay={0.16} className="mt-6">
         <div className="flex flex-col gap-4 rounded-xl border border-line bg-muted/50 p-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
-            <span className="flex size-2 rounded-full bg-signal" />
+            {/* <span className="flex size-2 rounded-full bg-signal" /> */}
             <span className="font-mono text-[13px] text-fg font-medium">
               {site.availability.label}
             </span>
             <span className="hidden sm:inline font-mono text-[12px] text-fg-3">
-              • Typically responds within 24 hours
+              - Typically responds within 24 hours
             </span>
           </div>
 

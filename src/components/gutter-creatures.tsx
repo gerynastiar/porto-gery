@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 
@@ -20,14 +20,53 @@ import { useEffect, useRef } from "react";
 type Rgb = [number, number, number];
 type Region = { x0: number; x1: number };
 
-/** Which creature set is live. The other one stays in the file as a draft. */
-const CREATURE_SET: "sea" | "land" = "land";
+export type CreatureType = "gecko" | "butterfly" | "shark" | "fish";
+
+export type GutterCreatureConfig = {
+  /**
+   * Pilihan 1: Tampilkan satu jenis hewan saja dengan jumlah tertentu.
+   * Contoh: { type: "gecko", count: 3 }
+   */
+  type?: CreatureType;
+  count?: number;
+
+  /**
+   * Pilihan 2: Tentukan kombinasi spesifik jumlah tiap hewan.
+   * Contoh: { counts: { gecko: 3, butterfly: 1 } }
+   */
+  counts?: Partial<Record<CreatureType, number>>;
+
+  /**
+   * Pilihan 3: Gunakan preset bawaan ("land" = gecko + butterfly, "sea" = shark + fish).
+   * Digunakan jika type / counts tidak ditentukan.
+   */
+  preset?: "land" | "sea";
+};
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ * KONFIGURASI HEWAN GUTTER
+ * Ubah opsi di bawah ini sesuai keinginan:
+ * - Menampilkan 3 gecko saja:
+ *     export const CREATURE_CONFIG: GutterCreatureConfig = { type: "gecko", count: 3 };
+ * - Menampilkan 2 butterfly saja:
+ *     export const CREATURE_CONFIG: GutterCreatureConfig = { type: "butterfly", count: 2 };
+ * - Menampilkan 1 hiu (shark) & 4 ikan (fish):
+ *     export const CREATURE_CONFIG: GutterCreatureConfig = { counts: { shark: 1, fish: 4 } };
+ * - Menggunakan preset bawaan:
+ *     export const CREATURE_CONFIG: GutterCreatureConfig = { preset: "land" };
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+export const CREATURE_CONFIG: GutterCreatureConfig = {
+  type: "gecko",
+  count: 4,
+};
 
 const FRAME_W = 1088; // matches max-w-[68rem] of the app frame
 const MIN_VW = 1260; // matches the breakpoint used by CanvasSidebars
 const CW = 5; // tile width (px) - high-density micro-glyph grid
 const CH = 8; // tile height (px)
-const GLYPHS = ".tSX%8@#";
+const GLYPHS = ".tSX%@#";
 const FRAME_MS = 1000 / 30;
 const INTERACTIVE = "a, button, input, textarea, select, label, summary, [role='button']";
 
@@ -1277,7 +1316,25 @@ interface Creature {
 
 /* ───────────────────────────────────── Engine ───────────────────────────────────── */
 
-function setup(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced: boolean) {
+function createCreature(type: CreatureType, x: number, y: number, regionIndex: number, L: number): Creature {
+  switch (type) {
+    case "gecko":
+      return new Gecko(x, y, regionIndex, clamp(L * 1.2, 70, 150));
+    case "butterfly":
+      return new Butterfly(x, y, regionIndex, clamp(L * 0.9, 54, 110));
+    case "shark":
+      return new Shark(x, y, regionIndex, clamp(L * 1.8, 110, 200));
+    case "fish":
+      return new Fish(x, y, regionIndex, clamp(L * 0.55, 36, 68));
+  }
+}
+
+function setup(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  reduced: boolean,
+  config: GutterCreatureConfig = CREATURE_CONFIG
+) {
   const w: World = {
     vw: 0,
     vh: 0,
@@ -1300,10 +1357,44 @@ function setup(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced
   const spawn = () => {
     creatures.length = 0;
     if (!active()) return;
+
+    const placeInRegion = (regIdx: number) => {
+      const reg = w.regions[regIdx];
+      const L = clamp((reg.x1 - reg.x0) * 0.55, 60, 125);
+      const x = rand(reg.x0 + 20, reg.x1 - 20);
+      const y = rand(w.vh * 0.15, w.vh * 0.85);
+      return { x, y, L };
+    };
+
+    // Pilihan 1: Satu jenis hewan saja dengan jumlah tertentu (didistribusikan antar gutter kiri & kanan)
+    if (config.type && typeof config.count === "number" && config.count > 0) {
+      for (let k = 0; k < config.count; k++) {
+        const regIdx = k % w.regions.length;
+        const { x, y, L } = placeInRegion(regIdx);
+        creatures.push(createCreature(config.type, x, y, regIdx, L));
+      }
+      return;
+    }
+
+    // Pilihan 2: Kombinasi spesifik jumlah tiap hewan
+    if (config.counts) {
+      let regIdx = 0;
+      (Object.entries(config.counts) as [CreatureType, number][]).forEach(([type, count]) => {
+        for (let k = 0; k < count; k++) {
+          const targetReg = (regIdx++) % w.regions.length;
+          const { x, y, L } = placeInRegion(targetReg);
+          creatures.push(createCreature(type, x, y, targetReg, L));
+        }
+      });
+      if (creatures.length > 0) return;
+    }
+
+    // Pilihan 3: Preset bawaan ("land" = gecko + butterfly, "sea" = shark + fish)
+    const preset = config.preset ?? "land";
     w.regions.forEach((reg, i) => {
       const L = clamp((reg.x1 - reg.x0) * 0.55, 60, 125);
       const place = () => [rand(reg.x0 + 20, reg.x1 - 20), rand(w.vh * 0.15, w.vh * 0.85)];
-      if (CREATURE_SET === "sea") {
+      if (preset === "sea") {
         const [sx, sy] = place();
         creatures.push(new Shark(sx, sy, i, clamp(L * 1.8, 110, 200)));
         for (let k = 0; k < 3; k++) {
@@ -1477,16 +1568,32 @@ function setup(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D, reduced
   };
 }
 
-export function GutterCreatures() {
+export interface GutterCreaturesProps extends GutterCreatureConfig {
+  config?: GutterCreatureConfig;
+}
+
+export function GutterCreatures({ config, type, count, counts, preset }: GutterCreaturesProps = {}) {
   const ref = useRef<HTMLCanvasElement>(null);
+
+  const effectiveConfig: GutterCreatureConfig = {
+    ...CREATURE_CONFIG,
+    ...(config ?? {}),
+    ...(type !== undefined ? { type } : {}),
+    ...(count !== undefined ? { count } : {}),
+    ...(counts !== undefined ? { counts } : {}),
+    ...(preset !== undefined ? { preset } : {}),
+  };
+
+  const configKey = JSON.stringify(effectiveConfig);
 
   useEffect(() => {
     const canvas = ref.current;
     const ctx = canvas?.getContext("2d");
     if (!canvas || !ctx) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    return setup(canvas, ctx, reduced);
-  }, []);
+    return setup(canvas, ctx, reduced, effectiveConfig);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [configKey]);
 
   return (
     <canvas

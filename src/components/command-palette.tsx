@@ -49,14 +49,23 @@ function buildItems(): Item[] {
   const items: Item[] = [];
 
   for (const n of navigation) {
+    const hasExplicitHref = "href" in n && Boolean(n.href);
     items.push({
       id: `nav-${n.id}`,
       group: "Navigate",
       label: n.path,
       hint: n.label,
-      keywords: `${n.label} section go`,
+      keywords: `${n.label} section go certs courses credentials awards honors achievements prestasi`,
       icon: <Hash size={15} strokeWidth={1.75} />,
-      run: () => scrollToSection(n.id),
+      run: () => {
+        if (hasExplicitHref) {
+          window.location.href = n.href as string;
+        } else if (window.location.pathname !== "/") {
+          window.location.href = `/#${n.id}`;
+        } else {
+          scrollToSection(n.id);
+        }
+      },
     });
   }
 

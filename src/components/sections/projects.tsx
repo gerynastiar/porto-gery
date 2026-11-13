@@ -146,11 +146,10 @@ export function ProjectsSection() {
               key={t}
               type="button"
               onClick={() => setTab(t)}
-              className={`h-7 rounded-md px-3.5 font-mono text-[12.5px] transition-colors ${
-                tab === t
-                  ? "bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08)]"
-                  : "text-fg-3 hover:text-fg"
-              }`}
+              className={`h-7 rounded-md px-3.5 font-mono text-[12.5px] transition-colors ${tab === t
+                ? "bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08)]"
+                : "text-fg-3 hover:text-fg"
+                }`}
             >
               {t === "all" ? "All projects" : "Featured"}
             </button>
@@ -210,11 +209,10 @@ export function ProjectsSection() {
               type="button"
               onClick={() => toggleTech(tech)}
               aria-pressed={on}
-              className={`inline-flex h-7 shrink-0 items-center rounded-full border px-3 font-mono text-[11.5px] transition-colors ${
-                on
-                  ? "border-accent-ink/40 bg-accent-soft text-accent-ink"
-                  : "border-line bg-muted text-fg-3 hover:border-line-strong hover:text-fg"
-              }`}
+              className={`inline-flex h-7 shrink-0 items-center rounded-full border px-3 font-mono text-[11.5px] transition-colors ${on
+                ? "border-accent-ink/40 bg-accent-soft text-accent-ink"
+                : "border-line bg-muted text-fg-3 hover:border-line-strong hover:text-fg"
+                }`}
             >
               {tech}
             </button>
@@ -296,13 +294,12 @@ function ProjectCard({
     <Reveal
       delay={Math.min(index * 0.04, 0.2)}
       as="article"
-      className={`group flex flex-col overflow-hidden rounded-xl border transition-[border-color,box-shadow] duration-300 ${
-        highlight
-          ? "border-accent ring-2 ring-accent/20"
-          : featured
+      className={`group flex flex-col overflow-hidden rounded-xl border transition-[border-color,box-shadow] duration-300 ${highlight
+        ? "border-accent ring-2 ring-accent/20"
+        : featured
           ? "border-line hover:border-line-strong hover:shadow-[0_4px_20px_-4px_rgb(0_0_0/0.12)]"
           : "border-line hover:border-line-strong"
-      }`}
+        }`}
     >
       {/* Preview */}
       <div className="relative bg-muted">
@@ -314,11 +311,10 @@ function ProjectCard({
         {/* Meta row */}
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`inline-flex h-5 items-center rounded-md border px-2 font-mono text-[11px] font-medium ${
-              project.status === "live"
-                ? "border-signal/25 bg-signal-soft text-signal"
-                : "border-line bg-muted text-fg-3"
-            }`}
+            className={`inline-flex h-5 items-center rounded-md border px-2 font-mono text-[11px] font-medium ${project.status === "live"
+              ? "border-signal/25 bg-signal-soft text-signal"
+              : "border-line bg-muted text-fg-3"
+              }`}
           >
             {projectStatusLabel[project.status]}
           </span>
@@ -349,12 +345,12 @@ function ProjectCard({
           </ul>
         ) : null}
 
-        {/* Stack pills */}
-        <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
+        {/* Tags */}
+        {/* <div className="mt-auto flex flex-wrap gap-1.5 pt-1">
           {project.stack.map((t) => (
             <span key={t} className="tag">{t}</span>
           ))}
-        </div>
+        </div> */}
 
         {/* Links */}
         <ProjectLinks project={project} />
@@ -571,11 +567,10 @@ function ProjectImageSlider({
                       type="button"
                       onClick={(e) => goTo(idx, e)}
                       aria-label={`Go to screenshot ${idx + 1}`}
-                      className={`transition-all duration-200 cursor-pointer ${
-                        idx === current
-                          ? "h-1.5 w-4 rounded-full bg-accent-ink"
-                          : "size-1.5 rounded-full bg-subtle hover:bg-fg-3"
-                      }`}
+                      className={`transition-all duration-200 cursor-pointer ${idx === current
+                        ? "h-1.5 w-4 rounded-full bg-accent-ink"
+                        : "size-1.5 rounded-full bg-subtle hover:bg-fg-3"
+                        }`}
                     />
                   ))
                 ) : (
@@ -602,10 +597,10 @@ function ProjectPreview({ project, large = false }: { project: Project; large?: 
     preview.type === "code"
       ? preview.filename
       : preview.type === "endpoints"
-      ? `${project.title} / api`
-      : preview.type === "architecture"
-      ? `${project.title} / arch`
-      : project.title.toLowerCase().replace(/\s+/g, "-");
+        ? `${project.title} / api`
+        : preview.type === "architecture"
+          ? `${project.title} / arch`
+          : project.title.toLowerCase().replace(/\s+/g, "-");
 
   // If the project has screenshot images, display the slider with uniform aspect ratio
   if (images.length > 0) {
@@ -695,11 +690,10 @@ function ArchitectureDiagram({ stages }: { stages: ArchitectureStage[] }) {
               {stage.nodes.map((node, ni) => (
                 <div
                   key={ni}
-                  className={`rounded-lg border px-3 py-2 text-[13px] ${
-                    node.accent
-                      ? "border-accent/30 bg-accent-soft"
-                      : "border-line bg-surface"
-                  }`}
+                  className={`rounded-lg border px-3 py-2 text-[13px] ${node.accent
+                    ? "border-accent/30 bg-accent-soft"
+                    : "border-line bg-surface"
+                    }`}
                 >
                   <span className="font-medium text-fg">{node.label}</span>
                   {node.sub ? (

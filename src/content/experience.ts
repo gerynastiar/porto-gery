@@ -1,11 +1,8 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- *  EXPERIENCE — the career log.
+ *  EXPERIENCE — the career & academic log.
  *
- *  ⚠️  The entries below are clearly-marked TEMPLATES. Replace them with
- *  genuine entries (or delete them). The whole section disappears if this
- *  list is empty, so it's safe to leave it out entirely.
- *
+ *  Chronological timeline of education, employment, internships, and research.
  *  `end: null` renders as "Present".
  * ─────────────────────────────────────────────────────────────────────────────
  */
@@ -48,49 +45,89 @@ export type ExperienceEntry = {
 export const experience: ExperienceEntry[] = [
   {
     type: "work",
-    start: "20XX",
+    start: "Mar 2026",
     end: null,
-    role: "[Your current role]",
-    organization: "[Organisation]",
+    role: "Software Engineer",
+    organization: "Badan Pusat Statistik",
+    location: "Jakarta, Indonesia",
+    href: "https://bps.go.id",
     description:
-      "[One or two sentences on what you own and build here — systems, scope, the kind of problems you solve.]",
-    tags: ["Python", "TypeScript", "SQL"],
-    placeholder: true,
-  },
-  {
-    type: "freelance",
-    start: "20XX",
-    end: "20XX",
-    role: "[Freelance software engineer]",
-    organization: "[Client or 'Independent']",
-    description: "[What you delivered and for whom — no numbers you can't back up.]",
-    placeholder: true,
-  },
-  {
-    type: "internship",
-    start: "20XX",
-    end: "20XX",
-    role: "[Intern role]",
-    organization: "[Company]",
-    description: "[What you worked on and what you learned.]",
-    placeholder: true,
+      "Assigned to the Bureau of General Affairs and Public Relations at Statistics Indonesia, serving as dedicated IT Support and technical specialist to maintain digital systems, troubleshoot technical operations, and facilitate smooth day-to-day bureau activities and public relations initiatives.",
+    tags: [
+      "IT Support",
+      "Digital Infrastructure",
+      "Technical Support",
+      "System Operations",
+      "General Affairs & PR",
+    ],
+    placeholder: false,
   },
   {
     type: "education",
-    start: "20XX",
-    end: "20XX",
-    role: "[Degree, major]",
-    organization: "[University]",
-    description: "[Thesis topic, focus area, or relevant coursework — optional.]",
-    placeholder: true,
+    start: "2021",
+    end: "2025",
+    role: "D-IV Computational Statistics (Information Systems)",
+    organization: "Politeknik Statistika STIS",
+    location: "Jakarta, Indonesia",
+    href: "https://stis.ac.id",
+    description:
+      "Graduated 5th in D-IV Computational Statistics (Information Systems specialization) with Cum Laude honors (3.88 / 4.00 GPA). Focused on software engineering, distributed systems, large-scale data pipelines, and statistical computing.",
+    tags: [
+      "Rank 5 in Program",
+      "Cum Laude (GPA 3.88)",
+      "Information Systems",
+      "Computational Statistics",
+      "Software Engineering",
+      "Data Pipelines",
+    ],
+    placeholder: false,
   },
   {
-    type: "certification",
-    start: "20XX",
-    end: null,
-    role: "[Certification name]",
-    organization: "[Issuer]",
-    description: "[Link the credential via `href` so it can be verified.]",
-    placeholder: true,
+    type: "internship",
+    start: "Jul 2024",
+    end: "Sep 2024",
+    role: "Software Engineer, Data Engineer & Public Relations Intern",
+    organization: "BPS Kabupaten Lampung Utara",
+    location: "Lampung Utara, Indonesia",
+    href: "https://lampungutarakab.bps.go.id",
+    description:
+      "Designed regional software tools and automated data pipelines to support regional statistical dissemination. Handled data engineering tasks, survey data processing, and public relations initiatives for official statistical outputs.",
+    tags: [
+      "Software Engineering",
+      "Data Engineering",
+      "Automation",
+      "Public Relations",
+      "Regional Statistics",
+    ],
+    placeholder: false,
+  },
+  {
+    type: "freelance",
+    start: "Jun 2021",
+    end: "Jun 2023",
+    role: "Chemistry Tutor",
+    organization: "WujudkanAsamu.Id",
+    location: "Indonesia",
+    description:
+      "Mentored and tutored high school and college preparatory students in advanced chemistry concepts, analytical problem solving, and national exam preparation.",
+    tags: ["Chemistry", "Tutoring", "Mentorship", "Problem Solving"],
+    placeholder: false,
+  },
+  {
+    type: "education",
+    start: "Jun 2018",
+    end: "May 2021",
+    role: "High School Diploma (Mathematics & Natural Sciences)",
+    organization: "SMAN 3 Kota Bumi",
+    location: "Lampung, Indonesia",
+    description:
+      "Graduated with a focus on Mathematics and Natural Sciences. Active in student leadership and academic organizations as a Student Council Executive for Academic & Achievement Development and Head of the Chemistry Division at the Science Center.",
+    tags: [
+      "Mathematics & Science",
+      "Student Council",
+      "Science Center",
+      "Academic Leadership",
+    ],
+    placeholder: false,
   },
 ];

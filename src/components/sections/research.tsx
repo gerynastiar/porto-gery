@@ -50,16 +50,15 @@ export function ResearchSection() {
       {/* ── Type filter tabs ── */}
       <div className="mt-10 flex flex-wrap items-center gap-2">
         <div className="flex h-9 items-center gap-px rounded-lg border border-line bg-muted p-1">
-          {(["all", "conference", "journal", "preprint"] as const).map((t) => (
+          {(["all", "journal", "preprint"] as const).map((t) => (
             <button
               key={t}
               type="button"
               onClick={() => setActiveTab(t)}
-              className={`h-7 rounded-md px-3 font-mono text-[12px] transition-colors cursor-pointer ${
-                activeTab === t
-                  ? "bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08)] font-medium"
-                  : "text-fg-3 hover:text-fg"
-              }`}
+              className={`h-7 rounded-md px-3 font-mono text-[12px] transition-colors cursor-pointer ${activeTab === t
+                ? "bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08)] font-medium"
+                : "text-fg-3 hover:text-fg"
+                }`}
             >
               {t === "all" ? "All Papers" : publicationTypeLabel[t]}
             </button>
@@ -115,13 +114,13 @@ function PublicationCard({
           </span>
           {publication.peerReviewed && (
             <span className="inline-flex items-center gap-1 font-mono text-[10.5px] text-signal">
-              <span className="size-1.5 rounded-full bg-signal" />
-              Peer-reviewed
+              {/* <span className="size-1.5 rounded-full bg-signal" />
+              Peer-reviewed */}
             </span>
           )}
           {publication.highlight && (
             <span className="inline-flex h-5 items-center rounded-md border border-line bg-muted px-2 font-mono text-[11px] font-medium text-fg">
-              ★ {publication.highlight}
+              {publication.highlight}
             </span>
           )}
         </div>

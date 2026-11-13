@@ -39,10 +39,16 @@ export function CanvasSidebars() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const scrollTo = (id: string) => {
-    const target = document.getElementById(id);
+  const scrollTo = (item: (typeof navigation)[number]) => {
+    if ("href" in item && Boolean(item.href)) {
+      window.location.href = item.href as string;
+      return;
+    }
+    const target = document.getElementById(item.id);
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.location.href = `/#${item.id}`;
     }
   };
 
@@ -75,7 +81,7 @@ export function CanvasSidebars() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => scrollTo(item.id)}
+                  onClick={() => scrollTo(item)}
                   className={`group flex items-center justify-between rounded px-2 py-1 text-left font-mono text-[11px] transition-all cursor-pointer border ${isActive
                     ? "bg-muted text-fg font-medium border-line"
                     : "border-transparent text-fg-3 hover:text-fg hover:bg-muted/50"
