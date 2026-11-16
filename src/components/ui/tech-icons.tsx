@@ -15,6 +15,10 @@ import {
   GitBranch,
   ShieldCheck,
   Binary,
+  BarChart3,
+  Map,
+  Zap,
+  PenTool,
 } from "lucide-react";
 
 type IconProps = {
@@ -120,6 +124,67 @@ export function TechIcon({ name, className = "size-5", size = 20 }: { name: stri
         <path d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L3 21l3.39-1.97C7.93 20.26 9.88 21 12 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 13.5v-7h2v7h-2zm3.5-2.5v-4.5h2v4.5h-2z" />
       </svg>
     );
+  }
+
+  // Prisma
+  if (n === "prisma") {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className={className} aria-hidden>
+        <path d="M12.6 1.4a1 1 0 0 0-1.2 0L2.8 8.1a1 1 0 0 0-.4.8v10.2a1 1 0 0 0 .5.9l8.6 4.9a1 1 0 0 0 1 0l8.6-4.9a1 1 0 0 0 .5-.9V8.9a1 1 0 0 0-.4-.8L12.6 1.4zm-.6 2.3l6.4 5-6.4 3.7-6.4-3.7 6.4-5z" />
+      </svg>
+    );
+  }
+
+  // Java
+  if (n === "java") {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className={className} aria-hidden>
+        <path d="M8.85 16.84c-1.3-.06-2.5-.5-3.3-1.2.66.1 1.4.14 2.16.14 2.7 0 4.8-.8 5.75-2.07.45-.6.6-1.3.4-2.05-.2-.75-.8-1.5-1.7-2.15l-.65-.45.45-.5c.85-.9 1.25-1.95 1.15-3.05-.1-1.1-.8-2.15-1.9-2.9l-.7-.45.5-.6c.9-1.1 1.2-2.3.9-3.4C11.55.3 10.3-.2 8.7.05L7.4.3l.8.9c1 .95 1.45 2.05 1.2 3.1-.2 1.05-.95 2.1-2.15 2.9l-.7.45.5.6c.9 1.1 1.3 2.3 1.1 3.4-.2 1.1-1 2.2-2.3 3.05l-.75.5.55.6c1.2 1.3 1.6 2.7 1.2 4.1-.3 1.3-1.4 2.5-3.1 3.25l-.95.4 1.05.15c2.15.3 4.4-.1 6.35-1.15.55-.3.9-.7 1.05-1.15.15-.45.05-.9-.3-1.25-.45-.45-1.25-.7-2.35-.75zM4 22c3.5 1 8 1 12 0 1.5-.35 2.5-1 2.5-1.8s-1-1.45-2.5-1.8c-4-.95-8.5-.95-12 0C2.5 18.75 1.5 19.4 1.5 20.2s1 1.45 2.5 1.8z" />
+      </svg>
+    );
+  }
+
+  // Spring Boot
+  if (n.includes("spring")) {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className={className} aria-hidden>
+        <path d="M21.7 8.35c-.45-.6-1.15-.95-1.9-.95h-2.1c-.2-1.7-1.1-3.25-2.5-4.2-1.5-1-3.3-1.3-5-.8-2.3.7-4.1 2.5-4.8 4.8-.5 1.7-.2 3.5.8 5 1 1.4 2.5 2.3 4.2 2.5v2.1c0 .75.35 1.45.95 1.9.6.45 1.35.6 2.1.4 2.8-.75 4.95-2.9 5.7-5.7.2-.75.05-1.5-.45-2.1l2.1-2.1c.4-.4.5-1 .3-1.5-.2-.5-.7-.8-1.2-.8zm-8.8 6.55c-2.3 0-4.2-1.9-4.2-4.2s1.9-4.2 4.2-4.2 4.2 1.9 4.2 4.2-1.9 4.2-4.2 4.2z" />
+      </svg>
+    );
+  }
+
+  // Figma
+  if (n === "figma") {
+    return (
+      <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" className={className} aria-hidden>
+        <path d="M12 12a4 4 0 1 1 4-4 4 4 0 0 1-4 4zm-4-4a4 4 0 1 0 4 4V4H8a4 4 0 0 0 0 4zm0 8a4 4 0 1 0 4 4v-4H8a4 4 0 0 0 0 4zm8-4a4 4 0 1 0-4-4v4h4zm-4 4a4 4 0 0 1-4-4h4v4z" />
+      </svg>
+    );
+  }
+
+  // Automation
+  if (n.includes("automation")) {
+    return <Zap size={size} className={className} />;
+  }
+
+  // Geospatial
+  if (n.includes("geospatial") || n.includes("gis") || n.includes("map")) {
+    return <Globe size={size} className={className} />;
+  }
+
+  // Data Visualization
+  if (n.includes("visualization")) {
+    return <BarChart3 size={size} className={className} />;
+  }
+
+  // Data Quality
+  if (n.includes("quality")) {
+    return <ShieldCheck size={size} className={className} />;
+  }
+
+  // UI/UX Design
+  if (n.includes("ui/ux")) {
+    return <PenTool size={size} className={className} />;
   }
 
   // Redis

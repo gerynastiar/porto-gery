@@ -3,30 +3,30 @@
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  ArrowUpDown,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  ExternalLink,
+  Lock,
+  Maximize2,
   Search,
   X,
 } from "lucide-react";
 import {
   projects,
   projectKindLabel,
-  projectStatusLabel,
   type Project,
   type ArchitectureStage,
   type Endpoint,
 } from "@/content/projects";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SectionGrid } from "@/components/ui/section-grid";
-import { ButtonLink } from "@/components/ui/button-link";
 import { PlaceholderTag } from "@/components/ui/placeholder-tag";
 import { Reveal } from "@/components/ui/reveal";
-import { GitHubIcon } from "@/components/ui/brand-icons";
 import { pad } from "@/lib/format";
 import { onExplorerCommand } from "@/lib/events";
+import { site } from "@/content/site";
 
 /* ── Types ────────────────────────────────────────── */
 type Tab = "all" | "featured";
@@ -53,6 +53,7 @@ export function ProjectsSection() {
   const [activeTechs, setActiveTechs] = useState<string[]>([]);
   const [highlightSlug, setHighlightSlug] = useState<string | null>(null);
   const [showAll, setShowAll] = useState(false);
+  const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const searchRef = useRef<HTMLInputElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -95,7 +96,7 @@ export function ProjectsSection() {
 
   const filtered = useMemo(() => {
     const base = tab === "featured" ? projects.filter((p) => p.featured) : projects;
-    return base
+    const matched = base
       .filter((p) => matchesSearch(p, tokens))
       .filter(
         (p) =>
@@ -104,7 +105,13 @@ export function ProjectsSection() {
             p.stack.map((s) => s.toLowerCase()).includes(t.toLowerCase())
           )
       );
-  }, [tab, tokens, activeTechs]);
+
+    return [...matched].sort((a, b) => {
+      const yearA = parseInt(a.year, 10) || 0;
+      const yearB = parseInt(b.year, 10) || 0;
+      return sortOrder === "desc" ? yearB - yearA : yearA - yearB;
+    });
+  }, [tab, tokens, activeTechs, sortOrder]);
 
   const toggleTech = useCallback((tech: string) => {
     setActiveTechs((prev) =>
@@ -183,6 +190,30 @@ export function ProjectsSection() {
             </button>
           ) : null}
         </label>
+
+        {/* Sort by Year */}
+        <button
+          type="button"
+          onClick={() => setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))}
+          aria-label={`Sort by year: ${sortOrder === "desc" ? "Newest" : "Oldest"}`}
+          className="flex h-9 items-center gap-2 rounded-lg border border-line bg-muted px-3 font-mono text-[12.5px] text-fg-2 transition-colors hover:border-line-strong hover:bg-surface hover:text-fg cursor-pointer select-none"
+          title={`Sort by year (${sortOrder === "desc" ? "2026 → 2023" : "2023 → 2026"})`}
+        >
+          <ArrowUpDown size={13} strokeWidth={1.75} className="text-accent-ink shrink-0" />
+          <span>Year: {sortOrder === "desc" ? "Newest" : "Oldest"}</span>
+        </button>
+
+        {/* Sort by Year */}
+        <button
+          type="button"
+          onClick={() => setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))}
+          aria-label={`Sort by year: ${sortOrder === "desc" ? "Newest" : "Oldest"}`}
+          className="flex h-9 items-center gap-2 rounded-lg border border-line bg-muted px-3 font-mono text-[12.5px] text-fg-2 transition-colors hover:border-line-strong hover:bg-surface hover:text-fg cursor-pointer select-none"
+          title={`Sort by year (${sortOrder === "desc" ? "2026 → 2023" : "2023 → 2026"})`}
+        >
+          <ArrowUpDown size={13} strokeWidth={1.75} className="text-accent-ink shrink-0" />
+          <span>Year: {sortOrder === "desc" ? "Newest" : "Oldest"}</span>
+        </button>
 
         {hasFilters ? (
           <button
@@ -294,7 +325,7 @@ function ProjectCard({
     <Reveal
       delay={Math.min(index * 0.04, 0.2)}
       as="article"
-      className={`group flex flex-col overflow-hidden rounded-xl border transition-[border-color,box-shadow] duration-300 ${highlight
+      className={`group flex h-full flex-col overflow-hidden rounded-xl border transition-[border-color,box-shadow] duration-300 ${highlight
         ? "border-accent ring-2 ring-accent/20"
         : featured
           ? "border-line hover:border-line-strong hover:shadow-[0_4px_20px_-4px_rgb(0_0_0/0.12)]"
@@ -309,20 +340,14 @@ function ProjectCard({
       {/* Card body */}
       <div className="flex flex-1 flex-col gap-4 p-5">
         {/* Meta row */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex h-5 items-center rounded-md border px-2 font-mono text-[11px] font-medium ${project.status === "live"
-              ? "border-signal/25 bg-signal-soft text-signal"
-              : "border-line bg-muted text-fg-3"
-              }`}
-          >
-            {projectStatusLabel[project.status]}
+        <div className="flex items-center gap-2">
+          <span className="font-mono text-[11.5px] font-semibold text-accent-ink">
+            {project.year}
           </span>
+          <span className="font-mono text-[11px] text-fg-4">-</span>
           <span className="font-mono text-[11px] text-fg-3">
             {projectKindLabel[project.kind]}
           </span>
-          <span className="font-mono text-[11px] text-fg-3">{project.year}</span>
-          <PlaceholderTag show={project.placeholder} file="projects.ts" />
         </div>
 
         {/* Title + summary */}
@@ -362,25 +387,16 @@ function ProjectCard({
 /* ── Shared sub-pieces ──────────────────────────── */
 
 function ProjectLinks({ project }: { project: Project }) {
-  const { demo, repo, writeup } = project.links;
-  if (!demo && !repo && !writeup) return null;
   return (
-    <div className="flex flex-wrap gap-2 border-t border-line pt-4">
-      {demo ? (
-        <ButtonLink href={demo} size="sm" variant="secondary" icon={<ExternalLink size={13} strokeWidth={1.75} />}>
-          Live demo
-        </ButtonLink>
-      ) : null}
-      {repo ? (
-        <ButtonLink href={repo} size="sm" variant="ghost" leadingIcon={<GitHubIcon size={14} />}>
-          Source
-        </ButtonLink>
-      ) : null}
-      {writeup ? (
-        <ButtonLink href={writeup} size="sm" variant="ghost">
-          Write-up
-        </ButtonLink>
-      ) : null}
+    <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-line pt-4">
+      <a
+        href={`mailto:${site.email}?subject=${encodeURIComponent(`Access Request: ${project.title}`)}&body=${encodeURIComponent(`Hi Gery,\n\nI would like to request access to the technical documentation / source code for "${project.title}".\n\nOrganization / Purpose:\n\nThank you!`)}`}
+        className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-muted/40 px-3 text-[12px] font-mono text-fg-3 transition-colors hover:border-line-strong hover:bg-muted hover:text-fg"
+        title="Source code is restricted. Click to request access via email."
+      >
+        <Lock size={12} className="text-fg-4 shrink-0" />
+        <span>Access Available Upon Request</span>
+      </a>
     </div>
   );
 }
@@ -433,6 +449,7 @@ function ProjectImageSlider({
   const [current, setCurrent] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
   const [touchDelta, setTouchDelta] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   const prev = (e?: React.MouseEvent) => {
     e?.stopPropagation();
@@ -483,32 +500,65 @@ function ProjectImageSlider({
     setTouchDelta(0);
   };
 
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const origOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightboxOpen(false);
+      } else if (e.key === "ArrowLeft") {
+        setCurrent((i) => (i === 0 ? images.length - 1 : i - 1));
+      } else if (e.key === "ArrowRight") {
+        setCurrent((i) => (i === images.length - 1 ? 0 : i + 1));
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = origOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [lightboxOpen, images.length]);
+
   const hasMultiple = images.length > 1;
 
   return (
     <div>
-      {/* Browser mockup header */}
-      <div className="flex items-center justify-between border-b border-line bg-surface px-4 py-2.5">
-        <div className="flex items-center gap-2 truncate">
-          <span className="flex gap-1.5" aria-hidden>
-            <span className="size-2.5 rounded-full bg-subtle" />
-            <span className="size-2.5 rounded-full bg-subtle" />
-            <span className="size-2.5 rounded-full bg-subtle" />
+      {/* Browser mockup header with strict uniform height */}
+      <div className="flex h-9 shrink-0 items-center justify-between border-b border-line bg-surface/90 px-3.5">
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <span className="flex shrink-0 gap-1.5" aria-hidden>
+            <span className="size-2 rounded-full bg-subtle" />
+            <span className="size-2 rounded-full bg-subtle" />
+            <span className="size-2 rounded-full bg-subtle" />
           </span>
-          <span className="ml-2 font-mono text-[11.5px] text-fg-3 truncate">
+          <span className="ml-1.5 font-mono text-[11px] text-fg-3 truncate">
             {headerTitle}
           </span>
         </div>
-        {hasMultiple && (
-          <span className="font-mono text-[11px] tabular-nums text-fg-3">
-            {current + 1} / {images.length}
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-2 whitespace-nowrap pl-2">
+          {hasMultiple && (
+            <span className="font-mono text-[11px] tabular-nums text-fg-3 select-none">
+              {current + 1} / {images.length}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setLightboxOpen(true)}
+            aria-label="View full size image"
+            className="flex items-center gap-1 rounded p-1 text-fg-3 hover:text-fg hover:bg-muted transition-colors cursor-pointer"
+            title="View full size image"
+          >
+            <Maximize2 size={12} />
+          </button>
+        </div>
       </div>
 
-      {/* Screen screenshot view — uniform 16:10 aspect ratio */}
+      {/* Screen screenshot view — adapts to actual dimensions without cropping */}
       <div
-        className="group/slider relative aspect-[16/10] w-full overflow-hidden bg-muted select-none"
+        className="group/slider relative aspect-[16/9] w-full overflow-hidden bg-muted/60 dark:bg-black/40 select-none"
         tabIndex={hasMultiple ? 0 : undefined}
         onKeyDown={hasMultiple ? handleKeyDown : undefined}
         onTouchStart={hasMultiple ? handleTouchStart : undefined}
@@ -524,13 +574,18 @@ function ProjectImageSlider({
           style={{ transform: `translateX(-${current * 100}%)` }}
         >
           {images.map((img, idx) => (
-            <div key={idx} className="relative h-full w-full shrink-0">
+            <div
+              key={idx}
+              onClick={() => setLightboxOpen(true)}
+              className="relative h-full w-full shrink-0 flex items-center justify-center p-2 bg-transparent cursor-zoom-in"
+              title="Click to view full size"
+            >
               <Image
                 src={img.src}
                 alt={img.alt}
                 fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover object-top"
+                unoptimized
+                className="object-contain"
                 priority={large && idx === 0}
               />
             </div>
@@ -583,6 +638,86 @@ function ProjectImageSlider({
           </>
         )}
       </div>
+
+      {/* Lightbox / Full size viewer */}
+      {lightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title} full size preview`}
+          className="fixed inset-0 z-50 flex flex-col bg-black/92 backdrop-blur-md p-3 sm:p-6 text-white"
+          onClick={() => setLightboxOpen(false)}
+        >
+          {/* Header */}
+          <div
+            className="flex items-center justify-between pb-3 text-neutral-300 border-b border-white/10"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center gap-3 truncate">
+              <span className="font-semibold text-sm text-white truncate">{title}</span>
+              <span className="text-xs text-neutral-400 font-mono">
+                {current + 1} / {images.length}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setLightboxOpen(false)}
+                className="flex size-8 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition cursor-pointer"
+                aria-label="Close full size view"
+              >
+                <X size={18} />
+              </button>
+            </div>
+          </div>
+
+          {/* Main Full View Stage */}
+          <div
+            className="relative flex-1 w-full flex items-center justify-center py-2 overflow-hidden select-none"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="relative w-full h-full max-h-[82vh] flex items-center justify-center">
+              <Image
+                src={images[current].src}
+                alt={images[current].alt}
+                fill
+                unoptimized
+                className="object-contain"
+                priority
+              />
+            </div>
+
+            {hasMultiple && (
+              <>
+                <button
+                  type="button"
+                  onClick={prev}
+                  aria-label="Previous image"
+                  className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 flex size-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 backdrop-blur-md transition cursor-pointer shadow-lg"
+                >
+                  <ChevronLeft size={22} strokeWidth={2.5} />
+                </button>
+                <button
+                  type="button"
+                  onClick={next}
+                  aria-label="Next image"
+                  className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 flex size-10 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/30 backdrop-blur-md transition cursor-pointer shadow-lg"
+                >
+                  <ChevronRight size={22} strokeWidth={2.5} />
+                </button>
+              </>
+            )}
+          </div>
+
+          {/* Caption footer */}
+          <div
+            className="pt-2 text-center text-xs sm:text-sm text-neutral-300 truncate"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {images[current].alt}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
