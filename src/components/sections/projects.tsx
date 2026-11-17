@@ -28,9 +28,6 @@ import { pad } from "@/lib/format";
 import { onExplorerCommand } from "@/lib/events";
 import { site } from "@/content/site";
 
-/* ── Types ────────────────────────────────────────── */
-type Tab = "all" | "featured";
-
 /* ── Derived data ─────────────────────────────────── */
 const ALL_TECHS = Array.from(
   new Set(projects.flatMap((p) => p.stack))
@@ -48,7 +45,6 @@ function matchesSearch(p: Project, tokens: string[]) {
 /*  Section shell — receives events from the palette   */
 /* ══════════════════════════════════════════════════ */
 export function ProjectsSection() {
-  const [tab, setTab] = useState<Tab>("all");
   const [query, setQuery] = useState("");
   const [activeTechs, setActiveTechs] = useState<string[]>([]);
   const [highlightSlug, setHighlightSlug] = useState<string | null>(null);
@@ -62,7 +58,6 @@ export function ProjectsSection() {
     return onExplorerCommand((cmd) => {
       switch (cmd.type) {
         case "reveal":
-          setTab("all");
           setQuery("");
           setActiveTechs([]);
           setHighlightSlug(cmd.slug);
@@ -70,13 +65,11 @@ export function ProjectsSection() {
           setTimeout(() => setHighlightSlug(null), 2200);
           break;
         case "filter":
-          setTab("all");
           setQuery("");
           setActiveTechs([cmd.tech]);
           sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
           break;
         case "focus-search":
-          setTab("all");
           sectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
           requestAnimationFrame(() => searchRef.current?.focus());
           break;
@@ -95,8 +88,7 @@ export function ProjectsSection() {
   );
 
   const filtered = useMemo(() => {
-    const base = tab === "featured" ? projects.filter((p) => p.featured) : projects;
-    const matched = base
+    const matched = projects
       .filter((p) => matchesSearch(p, tokens))
       .filter(
         (p) =>
@@ -111,7 +103,7 @@ export function ProjectsSection() {
       const yearB = parseInt(b.year, 10) || 0;
       return sortOrder === "desc" ? yearB - yearA : yearA - yearB;
     });
-  }, [tab, tokens, activeTechs, sortOrder]);
+  }, [tokens, activeTechs, sortOrder]);
 
   const toggleTech = useCallback((tech: string) => {
     setActiveTechs((prev) =>
@@ -146,23 +138,6 @@ export function ProjectsSection() {
 
       {/* ── Toolbar ── */}
       <div className="mt-10 flex flex-col gap-4 md:flex-row md:items-center">
-        {/* Tabs */}
-        <div className="flex h-9 items-center gap-px rounded-lg border border-line bg-muted p-1">
-          {(["all", "featured"] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={`h-7 rounded-md px-3.5 font-mono text-[12.5px] transition-colors ${tab === t
-                ? "bg-surface text-fg shadow-[0_1px_2px_rgb(0_0_0/0.08)]"
-                : "text-fg-3 hover:text-fg"
-                }`}
-            >
-              {t === "all" ? "All projects" : "Featured"}
-            </button>
-          ))}
-        </div>
-
         {/* Search */}
         <label className="relative flex flex-1 items-center md:max-w-xs">
           <Search
@@ -190,18 +165,6 @@ export function ProjectsSection() {
             </button>
           ) : null}
         </label>
-
-        {/* Sort by Year */}
-        <button
-          type="button"
-          onClick={() => setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"))}
-          aria-label={`Sort by year: ${sortOrder === "desc" ? "Newest" : "Oldest"}`}
-          className="flex h-9 items-center gap-2 rounded-lg border border-line bg-muted px-3 font-mono text-[12.5px] text-fg-2 transition-colors hover:border-line-strong hover:bg-surface hover:text-fg cursor-pointer select-none"
-          title={`Sort by year (${sortOrder === "desc" ? "2026 → 2023" : "2023 → 2026"})`}
-        >
-          <ArrowUpDown size={13} strokeWidth={1.75} className="text-accent-ink shrink-0" />
-          <span>Year: {sortOrder === "desc" ? "Newest" : "Oldest"}</span>
-        </button>
 
         {/* Sort by Year */}
         <button

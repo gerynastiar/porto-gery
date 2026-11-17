@@ -23,11 +23,19 @@ const description = `${site.name} — ${site.role}. ${site.tagline}. ${site.intr
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} — ${site.role}`,
-    template: `%s — ${site.name}`,
+    default: "Gery's Portofolio",
+    template: "%s — Gery's Portofolio",
+  },
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "32x32" },
+    ],
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
   },
   description: description.slice(0, 300),
-  applicationName: `${site.name} — Portfolio`,
+  applicationName: "Gery's Portofolio",
   authors: [{ name: site.name, url: site.url }],
   creator: site.name,
   keywords: [
@@ -44,15 +52,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    siteName: site.name,
-    title: `${site.name} — ${site.role}`,
+    siteName: "Gery's Portofolio",
+    title: "Gery's Portofolio",
     description: site.tagline,
     locale: "en_US",
-    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: `${site.name} — ${site.role}` }],
+    images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Gery's Portofolio" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${site.name} — ${site.role}`,
+    title: "Gery's Portofolio",
     description: site.tagline,
   },
   robots: { index: true, follow: true },
