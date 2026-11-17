@@ -2,17 +2,9 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *  SKILLS — the technology map rendered in the "Stack" section.
  *
- *  - Add / remove items freely. Set `hidden: true` to keep an entry in the
- *    file without showing it.
- *  - Remove a whole category by deleting it (or hiding all of its items).
- *  - No proficiency levels on purpose. The small number next to an item is
- *    computed from `projects.ts`: it counts the projects on this site that
- *    list that technology in their `stack`. Evidence, not self-rating.
- *    Keep names identical in both files for the count to match
- *    (matching is case-insensitive).
- *
- *  NOTE: the list below is a broad starter set — trim it to what you actually
- *  use or want to be hired for.
+ *  - Categorized across core engineering, systems, databases, big data,
+ *    and infrastructure.
+ *  - Every entry maps directly to a dedicated vector icon in TechIcon.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -45,82 +37,98 @@ export const skillCategories: SkillCategory[] = [
   {
     id: "languages",
     title: "Languages",
-    summary: "Core programming languages for data engineering, automation and web platforms.",
+    summary: "Core programming languages for data engineering, automation, and enterprise web platforms.",
     icon: "code",
     items: [
-      { name: "Python", note: "Distributed systems, RAG & data" },
-      { name: "TypeScript", note: "Type-safe full-stack" },
-      { name: "JavaScript", note: "Web platforms & ExtendScript" },
-      { name: "Java", note: "Enterprise backend" },
-      { name: "SQL", note: "PostgreSQL & MySQL" },
+      { name: "Python", note: "Distributed systems, RAG & data science" },
+      { name: "TypeScript", note: "Type-safe full-stack engineering" },
+      { name: "JavaScript", note: "Web platforms & async execution" },
+      { name: "SQL", note: "Complex queries, windowing & schemas" },
+      { name: "R", note: "Statistical modeling & data analysis" },
+      { name: "Java", note: "Enterprise backend & JVM services" },
+      { name: "PHP", note: "Laravel & web backend development" },
+      { name: "Bash", note: "Shell scripting & Linux automation" },
     ],
   },
   {
     id: "frontend",
     title: "Frontend & UI/UX",
-    summary: "Responsive, accessible user interfaces and empirical design systems.",
+    summary: "Modern reactive frameworks, geospatial maps, accessibility, and design systems.",
     icon: "layout",
     items: [
-      { name: "Tailwind CSS", note: "Design system & utilities" },
-      { name: "Next.js", note: "React 19 Server Components" },
-      { name: "React", note: "Interactive web applications" },
-      { name: "Responsive Design", note: "Mobile-first & adaptive layout" },
-      { name: "UI/UX Design", note: "UEQ benchmarking & usability" },
-      { name: "Figma", note: "Wireframing & component specs" },
-      { name: "Vue", note: "Interactive prototypes" },
+      { name: "Next.js", note: "React 19 Server Components & App Router" },
+      { name: "React", note: "Component architectures & hooks" },
+      { name: "Tailwind CSS", note: "Design system & utility styling" },
+      { name: "Vue", note: "Reactive interfaces & state management" },
+      { name: "HTML5", note: "Semantic structure & accessibility" },
+      { name: "CSS3", note: "Modern layout, grid & animations" },
+      { name: "Leaflet", note: "Interactive geospatial maps & layers" },
+      { name: "Figma", note: "Component systems & prototypes" },
+      { name: "UI/UX Design", note: "Usability testing & user workflows" },
+      { name: "Responsive Design", note: "Mobile-first adaptive layouts" },
     ],
   },
   {
     id: "backend",
     title: "Backend & Systems",
-    summary: "High-concurrency services, event-driven sockets and deterministic state machines.",
+    summary: "High-concurrency microservices, AI/RAG integrations, event sockets, and robust APIs.",
     icon: "server",
     items: [
-      { name: "REST APIs", note: "Service contracts & controllers" },
-      { name: "Node.js", note: "Asynchronous WebSocket gateway" },
-      { name: "Laravel", note: "Full-stack web service" },
-      { name: "Spring Boot", note: "B2B state machine core" },
-      { name: "Auth & Authorization", note: "BPS SSO & granular RBAC" },
+      { name: "Node.js", note: "Asynchronous runtime & WebSocket hubs" },
+      { name: "FastAPI", note: "High-throughput asynchronous Python APIs" },
+      { name: "Laravel", note: "MVC architecture & enterprise web apps" },
+      { name: "Spring Boot", note: "Enterprise Java state machines" },
+      { name: "REST APIs", note: "Contract-first OpenAPI & RESTful services" },
+      { name: "WebSockets", note: "Real-time telemetry & bi-directional alerts" },
+      { name: "RAG & LLMs", note: "Retrieval-augmented knowledge systems" },
+      { name: "Auth & RBAC", note: "SSO integrations, JWT & role access" },
       { name: "Automation", note: "Batch pipelines & cron daemons" },
     ],
   },
   {
     id: "data-storage",
-    title: "Databases & ORM",
-    summary: "Relational modeling, multi-schema partitioning and type-safe persistence.",
+    title: "Databases & Storage",
+    summary: "Relational modeling, distributed caching, vector embeddings, and type-safe ORMs.",
     icon: "database",
     items: [
-      { name: "PostgreSQL", note: "Multi-schema enterprise database" },
-      { name: "Prisma", note: "Type-safe ORM & migrations" },
-      { name: "MySQL", note: "Relational persistence" },
+      { name: "PostgreSQL", note: "Multi-schema enterprise databases" },
+      { name: "MySQL", note: "Relational persistence & indexing" },
+      { name: "Redis", note: "In-memory caching & session management" },
+      { name: "Prisma", note: "Type-safe ORM & database migrations" },
+      { name: "Vector DB", note: "ChromaDB & semantic vector search" },
+      { name: "SQLite", note: "Embedded databases & local storage" },
     ],
   },
   {
     id: "data",
     title: "Data Science & Big Data",
-    summary: "Large-scale telemetry processing, spatial algorithms and automated pipelines.",
+    summary: "Large-scale telemetry processing, spatial algorithms, statistical analytics, and ML.",
     icon: "chart",
     items: [
-      { name: "Apache Spark", note: "PySpark & distributed AIS clusters" },
+      { name: "Apache Spark", note: "PySpark & distributed cluster computing" },
       { name: "Big Data Processing", note: "Billion-scale trajectory telemetry" },
-      { name: "ETL Pipelines", note: "Batch extraction & cleaning" },
-      { name: "SQL & Analytics", note: "Aggregation & official statistics" },
-      { name: "Pandas", note: "Analytical tabulations" },
-      { name: "Geospatial Analysis", note: "Maritime AoI, DLKr & GIS" },
-      { name: "Data Visualization", note: "Leaflet GIS & analytical charts" },
-      { name: "Data Quality", note: "Anomaly pruning & ground truth" },
+      { name: "ETL Pipelines", note: "Extraction, cleaning & transformation" },
+      { name: "Pandas", note: "Data analysis & tabular transformations" },
+      { name: "GeoPandas", note: "Spatial dataframes & geometry processing" },
+      { name: "Geospatial Analysis", note: "Maritime AoI, DLKr & GIS polygons" },
+      { name: "Scikit-Learn", note: "Applied machine learning & classification" },
+      { name: "Data Visualization", note: "Analytical charts & dashboards" },
+      { name: "Data Quality", note: "Anomaly filtering & ground truth audits" },
     ],
   },
   {
     id: "devops",
     title: "DevOps & Infrastructure",
-    summary: "Containerization, version control workflows and deployment pipelines.",
+    summary: "Containerization, Linux administration, continuous deployment, and testing.",
     icon: "cloud",
     items: [
-      { name: "Docker", note: "Containerized environments" },
-      { name: "Git", note: "Trunk-based version control" },
-      { name: "GitHub", note: "Code review & CI workflows" },
-      { name: "Vercel", note: "Production edge hosting" },
+      { name: "Docker", note: "Containerized environments & multi-stage" },
+      { name: "Linux", note: "Server administration & CLI workflows" },
+      { name: "Git", note: "Version control & repository branching" },
+      { name: "GitHub", note: "Code reviews & CI/CD workflows" },
+      { name: "Nginx", note: "Reverse proxy, routing & SSL" },
+      { name: "Vercel", note: "Edge hosting & production deployment" },
+      { name: "Postman", note: "API testing & contract validation" },
     ],
   },
 ];

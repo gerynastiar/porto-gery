@@ -1,11 +1,8 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- *  ABOUT — who you are beyond the stack.
+ *  ABOUT: who you are beyond the stack.
  *
- *  The philosophy and approach copy is written as a starting point in a
- *  first-person voice. Rewrite it until it sounds like you — that's what
- *  makes this section work. Bracketed text is a placeholder for facts only
- *  you can supply.
+ *  The philosophy and approach copy is written in a direct, first-person voice.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -15,45 +12,53 @@ export type Principle = {
 };
 
 export const about = {
-  /** Big pull-quote at the top of the section. Keep it short. */
-  pullQuote: "Good software is reliable; great data systems turn complexity into clarity.",
+  /** Big pull-quote at the top of the section. */
+  pullQuote:
+    "An analytical builder: curious about how things work underneath, focused on solving root problems, and committed to building software and data systems that actually work in practice.",
 
-  /** 1–3 short paragraphs. */
+  /** Background paragraphs. */
   background: [
-    "I'm a software engineer and data scientist / big data researcher based in Indonesia.",
-    "My work bridges production software architecture and large-scale data science — from engineering clean full-stack applications and high-throughput APIs to designing distributed data pipelines, statistical analysis, and machine learning models for research and real-world impact.",
-    "Whether architecting big data processing pipelines, running analytical experiments, or deploying production-ready services, I prioritize clean architecture, reproducibility, and systems that withstand real-world demands.",
+    "I am an analytical builder. I like understanding how systems work under the hood, why problems happen at their root, and how to build solutions that fix the real issue instead of patching the surface. When I tackle a problem, I work through it systematically, setting clear objectives and measurable criteria so the final output is dependable and clean.",
+    "My work focuses on software engineering, data analytics, and public sector systems. Over the past few years, I have built internal platforms and conversational tools at BPS, while also working on big data research processing AIS maritime telemetry. I care about the details, whether that means structuring clean database schemas, writing solid APIs, or making sure technical documentation and user workflows are clear and usable.",
+    "I enjoy exploring things outside my immediate comfort zone, connecting ideas across technology, statistics, public administration, and language learning like preparing for IELTS. I have naturally high personal standards, which drives me to refine my work continuously, while learning to balance perfectionism with clear priorities. Outside of work, I value real experiences and friendships, with goals like summiting Mount Rinjani and traveling to Japan with my college friends.",
   ],
 
-  /** How you approach problems — rendered as a numbered list. */
+  /** How you approach problems. */
   principles: [
     {
-      title: "Workflow rigor & deep data understanding",
-      body: "Before writing code or training models, I map the domain workflow and data lineage. Clean data contracts and robust architecture always precede complex algorithms.",
+      title: "Find root causes first",
+      body: "Surface-level fixes create debt. I spend time understanding the actual constraints, workflows, and data flow before deciding on the architecture.",
     },
     {
-      title: "Reproducible, explicit, observable",
-      body: "In both software systems and research experiments, reproducibility is paramount. I prioritize explicit data schemas, typed interfaces, and transparent telemetry so pipelines and findings can be audited with confidence.",
+      title: "Care about the details",
+      body: "Good engineering shows in the small things: sensible naming, reliable data types, clear docs, and interfaces that do not surprise the user.",
     },
     {
-      title: "Engineering that scales from research to production",
-      body: "Research shouldn't stay trapped in notebooks. I engineer systems with modular pipelines, typed boundaries, and performance benchmarks that deploy seamlessly into production.",
+      title: "Build for real utility",
+      body: "Code and data models only matter if they make someone's work easier, faster, or more accurate. I prioritize practical outcomes over complexity.",
+    },
+    {
+      title: "Know when to polish and when to ship",
+      body: "Having high standards is useful, but momentum matters. I aim for disciplined execution, focusing on what moves the needle most.",
     },
   ] satisfies Principle[],
 
   /** Areas you're actively exploring. */
   interests: [
-    "Big data architectures & distributed computing",
-    "Data science, statistics & machine learning",
-    "Full-stack software engineering & backend systems",
-    "ETL pipelines, data quality & streaming analytics",
-    "Applied research & computational modeling",
+    "Software engineering & backend systems",
+    "AIS maritime telemetry & big data research",
+    "Public sector digital systems & automation",
+    "Statistical analysis & applied machine learning",
+    "System architecture & API design",
+    "Continuous learning & IELTS preparation",
   ],
 
-  /** Optional — things outside of work. */
+  /** Personal pursuits and life outside of work. */
   offTheClock: [
-    "Reading research papers & data publications",
-    "Exploring open-source datasets & tools",
-    "Coffee brewing & side coding experiments",
+    "Trekking Mount Rinjani & planning a trip to Japan with college friends",
+    "Trying out new developer tools and open-source projects",
+    "IELTS preparation and language practice",
+    "Reading about data, statistics, and public systems",
+    "Coffee and good conversations with friends",
   ],
 };
