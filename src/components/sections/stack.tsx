@@ -33,8 +33,8 @@ export function StackSection() {
       <SectionGrid />
       <SectionHeading
         id="stack-heading"
-        title="Tools of the trade"
-        intro="Organised by role, not importance. Core languages, modern frameworks, and data platforms powering my systems."
+        title="Tech Stack"
+        intro="Languages, frameworks, databases, and data processing tools used across software engineering and analytics."
         path="~/stack"
         command="cat stack.json"
       />

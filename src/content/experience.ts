@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- *  EXPERIENCE — the career & academic log.
+ *  EXPERIENCE: Career & academic log.
  *
  *  Chronological timeline of education, employment, internships, and research.
  *  `end: null` renders as "Present".
@@ -37,7 +37,7 @@ export type ExperienceEntry = {
   href?: string;
   location?: string;
   description: string;
-  /** A few key technologies or keywords — optional. */
+  /** A few key technologies or keywords (optional). */
   tags?: string[];
   placeholder?: boolean;
 };

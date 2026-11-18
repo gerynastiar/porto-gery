@@ -16,8 +16,8 @@ export function ExperienceSection() {
       <SectionGrid />
       <SectionHeading
         id="experience-heading"
-        title="Where I've been"
-        intro="Employment, education and certifications — reverse chronological."
+        title="Experience & Education"
+        intro="Career history, engineering roles, and academic foundation in computational statistics."
         path="~/log"
         command="cat timeline.log"
       />
