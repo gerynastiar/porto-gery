@@ -88,10 +88,32 @@ export const credentials: Credential[] = [
     placeholder: false,
   },
   {
+    slug: "big-data-analysis-ais-specialization",
+    title: "Big Data Analysis: Automatic Identification System",
+    issuer: "UN Global Platform / UN-CEBD (CSO Ireland & NHH)",
+    issueDate: "2025",
+    type: "specialization",
+    highlight: "Specialization Track (3 Courses)",
+    description:
+      "A comprehensive specialization track on leveraging vessel Automatic Identification System (AIS) telemetry for official statistics and spatial big data engineering, jointly offered by the UN Global Platform, UN-CEBD, Central Statistics Office (CSO) of Ireland, and the Norwegian School of Economics (NHH). The specialization integrates three core areas: foundational telemetry data pipelines for national statistics, vessel berthing and port calls calculation via Uber H3 spatial indexing and SMBM, and bottom-up maritime greenhouse gas (GHG) emission estimation based on the IMO Fourth GHG Study methodology.",
+    skills: [
+      "AIS Big Data Telemetry",
+      "Uber H3 Spatial Indexing",
+      "Port Calls Calculation (SMBM)",
+      "Maritime GHG Emissions Modeling",
+      "IMO 4th GHG Framework",
+      "Official Statistics & Data Pipelines",
+      "Python & Spatial SQL",
+    ],
+    isPrivate: true,
+    privateNote: "Certificate earned & verified · Available upon request",
+    placeholder: false,
+  },
+  {
     slug: "calculating-port-calls-using-ais-data",
     title: "Calculating Port Calls Using AIS Data",
     issuer: "Central Statistics Office (CSO) of Ireland / UN Global Platform",
-    issueDate: "2024",
+    issueDate: "2025",
     type: "course",
     highlight: "CSO Ireland / UNGP",
     description:
@@ -111,7 +133,7 @@ export const credentials: Credential[] = [
     slug: "estimating-shipping-greenhouse-gases-using-ais-data",
     title: "Estimating Shipping Greenhouse Gases using AIS Data",
     issuer: "Norwegian School of Economics (NHH) / UN Global Platform",
-    issueDate: "2024",
+    issueDate: "2025",
     type: "course",
     highlight: "NHH / IMO 4th GHG Framework",
     description:
@@ -151,7 +173,7 @@ export const credentials: Credential[] = [
     slug: "small-area-estimation-methods-r",
     title: "Global Training on Disaggregated Estimates Using Small Area Estimation Methods in R",
     issuer: "UN Statistics Division (UNSD), UN ECLAC & UNFPA",
-    issueDate: "2024",
+    issueDate: "2026",
     type: "course",
     highlight: "UNSD / ECLAC / UNFPA Global Training",
     description:
@@ -174,11 +196,11 @@ export const credentials: Credential[] = [
     slug: "environmental-sdg-indicators",
     title: "Environmental SDG Indicators",
     issuer: "UNEP, UNSIAP & UNITAR",
-    issueDate: "2024",
+    issueDate: "2026",
     type: "course",
     highlight: "UNEP / UNSIAP / UNITAR",
     description:
-      "In this specialized 10-module e-learning program developed by UNEP, UNSIAP, and UNITAR, I studied the statistical methodologies for measuring and monitoring the environmental dimension of the Sustainable Development Goals (SDGs). I explored how to compile and integrate environment statistics with established statistical frameworks—specifically the Framework for the Development of Environment Statistics (FDES) and the System of Environmental-Economic Accounting (SEEA). I examined measurement methodologies across all 25 SDG indicators under UNEP custodianship, encompassing ocean health, freshwater resources, waste management, material flow accounting, sustainable consumption and production (SCP), and evidence-based environmental policy analysis for National Statistical Offices (NSOs).",
+      "In this specialized 10-module e-learning program developed by UNEP, UNSIAP, and UNITAR, I studied the statistical methodologies for measuring and monitoring the environmental dimension of the Sustainable Development Goals (SDGs). I explored how to compile and integrate environment statistics with established statistical frameworks, specifically the Framework for the Development of Environment Statistics (FDES) and the System of Environmental-Economic Accounting (SEEA). I examined measurement methodologies across all 25 SDG indicators under UNEP custodianship, encompassing ocean health, freshwater resources, waste management, material flow accounting, sustainable consumption and production (SCP), and evidence-based environmental policy analysis for National Statistical Offices (NSOs).",
     skills: [
       "Environmental Statistics",
       "SDG Indicators (UNEP)",
@@ -197,7 +219,7 @@ export const credentials: Credential[] = [
     slug: "alternative-data-sources-cpi",
     title: "Alternative Data Sources for Consumer Price Indices (CPI)",
     issuer: "UN-CEBD Task Team on Scanner Data & UNSD",
-    issueDate: "2024",
+    issueDate: "2025",
     type: "course",
     highlight: "UN Big Data Task Team Curriculum",
     description:

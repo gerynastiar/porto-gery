@@ -46,23 +46,39 @@ export const achievements: Achievement[] = [
     level: "Institutional",
     associatedWith: "Politeknik Statistika STIS",
     description:
-      "Graduated 5th in D-IV Computational Statistics (Information Systems specialization) with Cum Laude honors (3.88 / 4.00 GPA) at Politeknik Statistika STIS.",
+      "Ranked 5th in the graduating class of the D-IV Computational Statistics program (Information Systems specialization), at Politeknik Statistika STIS, with Cum Laude honors and a GPA of 3.88/4.00.",
     tags: ["Academic Honors", "Rank 5", "Cum Laude", "GPA 3.88", "Information Systems", "Computational Statistics"],
   },
   {
+    slug: "inka-tournament-esports-2022",
+    title: "1st & 2nd Place: INKA Tournament Mobile Legends E-Sports",
+    award: "1st & 2nd Place",
+    tier: "gold",
+    event: "INKA Tournament 2022 (E-Sport)",
+    issuer: "HIMKA ITS, Departemen Kimia FSAD, Institut Teknologi Sepuluh Nopember",
+    date: "Aug 2022",
+    year: 2022,
+    category: "esports",
+    level: "National",
+    associatedWith: "Politeknik Statistika STIS",
+    description:
+      "Achieved both 1st Place and 2nd Place simultaneously in the E-Sport competitive tournament hosted by HIMKA ITS, Departemen Kimia FSAD, Institut Teknologi Sepuluh Nopember (ITS Surabaya).",
+    tags: ["E-Sports", "Mobile Legends", "Juara 1 & 2", "ITS Surabaya", "HIMKA ITS", "MLBB"],
+  },
+  {
     slug: "optk-2022-esport",
-    title: "Gold Medalist in E-Sports — Olimpiade Perguruan Tinggi Kedinasan (OPTK)",
-    award: "1st Place / Gold Medal",
+    title: "Gold Medalist in E-Sports: Olimpiade Perguruan Tinggi Kedinasan (OPTK)",
+    award: "Gold Medal",
     tier: "gold",
     event: "Olimpiade Perguruan Tinggi Kedinasan (OPTK) 2022",
     issuer: "Forum Mahasiswa Kedinasan Indonesia (FMKI)",
     date: "2022",
     year: 2022,
     category: "esports",
-    level: "Inter-Collegiate",
+    level: "National",
     associatedWith: "Politeknik Statistika STIS",
     description:
-      "Represented Politeknik Statistika STIS and achieved 1st Place (Gold Medal) alongside the STIS team in the E-Sports division at the national civil service colleges olympiad (OPTK 2022) hosted by PKN STAN.",
+      "Represented Politeknik Statistika STIS and achieved 1st Place (Gold Medal) alongside the STIS team in the E-Sports division at the Olimpiade Perguruan Tinggi Kedinasan (OPTK 2022) hosted by PKN STAN.",
     tags: ["E-Sports", "OPTK 2022", "Gold Medal", "Politeknik Statistika STIS", "PKN STAN"],
   },
   {
@@ -94,7 +110,7 @@ export const achievements: Achievement[] = [
     level: "Regional",
     associatedWith: "SMAN 3 Kotabumi",
     description:
-      "Awarded 1st Place (Juara 1) representing SMAN 3 Kotabumi in the Chemistry field at the official National Science Competition (KSN-K) held by the Ministry of Education and Culture.",
+      "Awarded 1st Place representing SMAN 3 Kotabumi in the Chemistry field at the official National Science Competition (KSN-K) held by the Ministry of Education and Culture.",
     tags: ["Chemistry", "KSN", "Kemendikbud", "1st Place", "Olympiad"],
   },
 ];

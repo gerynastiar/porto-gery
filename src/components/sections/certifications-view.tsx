@@ -216,14 +216,7 @@ function CredentialCard({ item, index }: { item: Credential; index: number }) {
         {/* Top metadata row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex h-5 items-center rounded-md border px-2 font-mono text-[11px] font-medium ${item.type === "certification"
-                ? "border-accent/25 bg-accent-soft text-accent-ink"
-                : item.type === "specialization"
-                  ? "border-path/25 bg-path/10 text-path"
-                  : "border-signal/25 bg-signal-soft text-signal"
-                }`}
-            >
+            <span className="inline-flex h-5 items-center rounded-md border border-accent/25 bg-accent-soft px-2 font-mono text-[11px] font-medium text-accent-ink">
               {credentialTypeLabel[item.type]}
             </span>
 
@@ -234,7 +227,8 @@ function CredentialCard({ item, index }: { item: Credential; index: number }) {
             </span>
 
             {item.highlight && (
-              <span className="inline-flex h-5 items-center rounded-md border border-line bg-muted px-2 font-mono text-[10.5px] font-medium text-fg">
+              <span className="hidden sm:inline-flex items-center font-mono text-[11px] text-fg-3">
+                <span className="mr-1.5 text-fg-3/40">/</span>
                 {item.highlight}
               </span>
             )}
