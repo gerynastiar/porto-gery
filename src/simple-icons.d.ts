@@ -38,7 +38,6 @@ declare module "simple-icons" {
   export const siNodedotjs: SimpleIcon;
   export const siNumpy: SimpleIcon;
   export const siOpenapiinitiative: SimpleIcon;
-  export const siOpenjdk: SimpleIcon;
   export const siOpenvpn: SimpleIcon;
   export const siOwasp: SimpleIcon;
   export const siPaloaltonetworks: SimpleIcon;
