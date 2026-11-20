@@ -6,6 +6,8 @@ import {
   Cloud,
   FlaskConical,
   ChartColumn,
+  ShieldAlert,
+  Network,
 } from "lucide-react";
 import { visibleSkillCategories, type SkillIcon } from "@/content/skills";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -21,6 +23,8 @@ const iconMap: Record<SkillIcon, React.ReactNode> = {
   cloud: <Cloud size={15} strokeWidth={1.5} />,
   flask: <FlaskConical size={15} strokeWidth={1.5} />,
   chart: <ChartColumn size={15} strokeWidth={1.5} />,
+  shield: <ShieldAlert size={15} strokeWidth={1.5} />,
+  network: <Network size={15} strokeWidth={1.5} />,
 };
 
 export function StackSection() {
@@ -51,32 +55,30 @@ export function StackSection() {
               <span className="text-accent-ink">{iconMap[cat.icon]}</span>
               <h3 className="text-[13.5px] font-semibold text-fg">{cat.title}</h3>
             </div>
-            <p className="mb-4 text-[12.5px] text-fg-3 leading-relaxed">{cat.summary}</p>
+            <p className="mb-4 text-[12.5px] text-fg-3 leading-relaxed sm:min-h-[4.9em]">{cat.summary}</p>
 
             {/* Tech logos flex cluster */}
-            <div className="border-t border-line pt-4 mt-auto">
+            <div className="relative border-t border-line pt-4">
               <div className="flex flex-wrap gap-2">
                 {cat.items.map((skill) => (
-                  <div
-                    key={skill.name}
-                    className="group relative flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-fg-2 transition-all duration-200 hover:scale-105 hover:border-accent hover:bg-muted/80 hover:text-accent cursor-pointer"
-                    tabIndex={0}
-                    role="img"
-                    aria-label={skill.name}
-                  >
-                    <TechIcon name={skill.name} size={18} />
+                  <div key={skill.name} className="group">
+                    <div
+                      className="flex size-9 items-center justify-center rounded-lg border border-line bg-surface text-fg-2 transition-all duration-200 group-hover:scale-105 group-hover:border-accent group-hover:bg-muted/80 group-hover:text-accent group-focus-within:border-accent group-focus-within:text-accent cursor-pointer"
+                      tabIndex={0}
+                      role="img"
+                      aria-label={skill.name}
+                    >
+                      <TechIcon name={skill.name} size={18} />
+                    </div>
 
-                    {/* Floating tooltip on hover */}
-                    <div className="pointer-events-none absolute bottom-full left-1/2 z-40 mb-2 hidden -translate-x-1/2 flex-col items-center group-hover:flex group-focus:flex">
-                      <div className="whitespace-nowrap rounded-md bg-fg px-2.5 py-1 font-mono text-[11px] font-medium text-surface shadow-md">
-                        <span>{skill.name}</span>
+                    {/* Tooltip anchored to the icon cluster (outside the scaled icon) so it stays inside the card */}
+                    <div className="pointer-events-none absolute inset-x-0 bottom-full z-40 mb-2 hidden justify-center group-hover:flex group-focus-within:flex">
+                      <div className="max-w-full rounded-md bg-fg px-2.5 py-1.5 text-center font-mono text-[11px] font-medium leading-snug text-surface shadow-md">
+                        <div>{skill.name}</div>
                         {skill.note ? (
-                          <span className="ml-1.5 text-[10px] text-fg-3">
-                            ({skill.note})
-                          </span>
+                          <div className="text-[10px] font-normal opacity-70">{skill.note}</div>
                         ) : null}
                       </div>
-                      <div className="-mt-0.5 size-1.5 rotate-45 bg-fg" />
                     </div>
                   </div>
                 ))}
@@ -88,3 +90,6 @@ export function StackSection() {
     </section>
   );
 }
+
+
+

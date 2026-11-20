@@ -16,7 +16,6 @@ import {
   GitHubIcon,
   LinkedInIcon,
   InstagramIcon,
-  TikTokIcon,
   socialIcon,
 } from "@/components/ui/brand-icons";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -35,9 +34,8 @@ export function ContactSection() {
   const githubSocial = activeSocials.find((s) => s.label.toLowerCase() === "github");
   const linkedinSocial = activeSocials.find((s) => s.label.toLowerCase() === "linkedin");
   const instagramSocial = activeSocials.find((s) => s.label.toLowerCase() === "instagram");
-  const tiktokSocial = activeSocials.find((s) => s.label.toLowerCase() === "tiktok");
   const otherSocials = activeSocials.filter(
-    (s) => !["github", "linkedin", "instagram", "tiktok"].includes(s.label.toLowerCase())
+    (s) => !["github", "linkedin", "instagram"].includes(s.label.toLowerCase())
   );
 
   return (
@@ -55,7 +53,7 @@ export function ContactSection() {
         command="cat channels.json"
       />
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {/* ── GitHub Card ── */}
         {githubSocial && (
           <Reveal delay={0.04} className="h-full">
@@ -167,46 +165,9 @@ export function ContactSection() {
           </Reveal>
         )}
 
-        {/* ── TikTok Card ── */}
-        {tiktokSocial && (
-          <Reveal delay={0.16} className="h-full">
-            <a
-              href={tiktokSocial.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="group relative flex h-full flex-col justify-between rounded-xl border border-line bg-surface/80 p-6 transition-all duration-200 hover:border-line-strong hover:bg-surface hover:shadow-xs"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <div className="flex size-11 items-center justify-center rounded-lg border border-line bg-muted text-fg transition-colors group-hover:border-line-strong">
-                    <TikTokIcon size={20} />
-                  </div>
-                  <ArrowUpRight
-                    size={16}
-                    className="text-fg-3 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
-                  />
-                </div>
-                <h3 className="mt-4 text-[1.05rem] font-semibold text-fg">
-                  TikTok
-                </h3>
-                <p className="mt-1 font-mono text-[12px] text-accent-ink">
-                  {tiktokSocial.handle || "@ygerrrrrr"}
-                </p>
-                <p className="mt-3 text-[13.5px] leading-relaxed text-fg-2">
-                  Short-form tech content, coding breakdowns, project demos, and developer culture.
-                </p>
-              </div>
-              <div className="mt-6 flex items-center gap-1.5 font-mono text-[12px] font-medium text-fg-3 group-hover:text-fg transition-colors">
-                <span>Watch on TikTok</span>
-                <span className="text-accent-ink">→</span>
-              </div>
-            </a>
-          </Reveal>
-        )}
-
         {/* ── Direct Email Card ── */}
         {site.email && (
-          <Reveal delay={0.2} className="h-full">
+          <Reveal delay={0.16} className="h-full">
             <div className="group relative flex h-full flex-col justify-between rounded-xl border border-line bg-surface/80 p-6 transition-all duration-200 hover:border-line-strong hover:bg-surface hover:shadow-xs">
               <div>
                 <div className="flex items-center justify-between">

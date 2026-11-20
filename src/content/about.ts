@@ -17,10 +17,31 @@ export const about = {
     "An analytical builder: curious about how things work underneath, focused on solving root problems, and committed to building software and data systems that actually work in practice.",
 
   /** Background paragraphs. */
+
+  /*
+   * ── ALTERNATIVE PROFESSIONAL / FORMAL DRAFT ──
+   * Uncomment and swap with the active `background` below whenever you want a more
+   * traditional, formal resume tone:
+   *
+   * background: [
+   *   "I am an analytical builder with a strong interest in understanding how complex systems work under the hood. I enjoy breaking down ambiguous problems, identifying their root causes, and designing solutions that address underlying issues rather than simply treating their symptoms. My approach combines structured thinking, technical curiosity, and attention to detail. I value clear objectives, measurable outcomes, sound engineering principles, and solutions that are reliable, maintainable, and practical in real-world environments.",
+   *
+   *   "My professional interests span software engineering, data analytics, statistical computing, and public sector digital transformation. With an academic background in Computational Statistics and an Information Systems specialization, I bring together analytical foundations and engineering practices. At BPS (Statistics Indonesia), I have been involved in developing internal platforms, digital services, and conversational tools to improve organizational workflows and information accessibility. I have also conducted research involving large-scale AIS maritime telemetry, exploring vessel movement patterns, port activity, data quality assurance, geospatial analytics, and monitoring frameworks. I particularly enjoy working across the full problem-solving spectrum, from data modeling and database architecture to API development, system integration, visualization, and technical documentation.",
+   *
+   *   "Beyond implementation, I am interested in the intersection of technology, statistics, and public administration, particularly how data and digital systems can improve institutional processes and support evidence-based decision-making. I enjoy exploring emerging technologies, experimenting with developer tools, investigating application internals through reverse engineering, and discovering useful open-source projects. I naturally gravitate toward taking initiative, organizing complex ideas, identifying opportunities for improvement, and turning abstract plans into concrete outcomes. I hold myself to high standards and continuously refine my work, while learning to balance perfectionism with pragmatism, prioritization, adaptability, and effective collaboration. My curiosity also extends beyond technology into financial markets, quantitative approaches to investment, and the broader impact of technology on society.",
+   *
+   *   "Outside work, I enjoy a mix of intellectual challenges, competition, and outdoor experiences. I am interested in competitive gaming and esports, appreciate cinema and thoughtful storytelling, and enjoy hiking, cycling, running, and outdoor adventures. Some of my personal aspirations include trekking Mount Rinjani and exploring Japan with my college friends. I value meaningful friendships, shared experiences, and conversations that introduce new perspectives. Above all, I enjoy learning, building things, exploring unfamiliar ideas, and finding connections between seemingly unrelated fields."
+   * ],
+   */
+
   background: [
-    "I am an analytical builder. I like understanding how systems work under the hood, why problems happen at their root, and how to build solutions that fix the real issue instead of patching the surface. When I tackle a problem, I work through it systematically, setting clear objectives and measurable criteria so the final output is dependable and clean.",
-    "My work focuses on software engineering, data analytics, and public sector systems. Over the past few years, I have built internal platforms and conversational tools at BPS, while also working on big data research processing AIS maritime telemetry. I care about the details, whether that means structuring clean database schemas, writing solid APIs, or making sure technical documentation and user workflows are clear and usable.",
-    "I enjoy exploring things outside my immediate comfort zone, connecting ideas across technology, statistics, public administration, and language learning like preparing for IELTS. I have naturally high personal standards, which drives me to refine my work continuously, while learning to balance perfectionism with clear priorities. Outside of work, I value real experiences and friendships, with goals like summiting Mount Rinjani and traveling to Japan with my college friends.",
+    "At heart, I am an analytical builder who genuinely loves figuring out how complex systems tick under the hood. There is a specific kind of satisfaction in taking an ambiguous problem, tracing it down to its root cause, and engineering a clean, reliable solution that works seamlessly in practice. But while I take the craft of engineering seriously, I definitely don't take myself too seriously. I am naturally an easy-going, cheerful extrovert who brings good humor, high energy, and open communication to every team I work with. I love bouncing ideas around, hearing different perspectives, and turning technical discussions into enjoyable, productive sessions where everyone feels heard.",
+
+    "My technical journey bridges the gap between software engineering, data analytics, and public sector innovation. With an academic background in Computational Statistics and an Information Systems specialization from Politeknik Statistika STIS, I have always loved combining mathematical and statistical rigor with modern software engineering practices. At BPS (Statistics Indonesia), I have built internal platforms, workflow services, and conversational tools aimed at streamlining day-to-day operations and making official information accessible. Alongside platform development, I have worked extensively in big data: handling massive volumes of high-frequency spatial telemetry, building scalable data pipelines, and transforming raw data streams into reliable statistical indicators and analytical models. I genuinely enjoy the entire lifecycle of building data-intensive software, from schema design and query optimization to backend APIs and intuitive interfaces.",
+
+    "My curiosity rarely stays confined to one domain. I love stepping outside my daily stack to explore how other software works, whether that means disassembling internals through reverse engineering, testing emerging developer tools, or experimenting with open-source frameworks. Beyond pure tech, I am fascinated by financial markets and quantitative investment strategies, where probabilistic thinking, data analysis, and human psychology meet. Being an extrovert who loves talking to people from diverse backgrounds, I am always energized by conversations about new ideas, institutional digital transformation, and how technology can actually make people's daily work more effortless.",
+
+    "When I step away from the keyboard, I keep life social, active, and full of momentum. I am a big believer that work should be balanced with real adventures and shared memories. You will frequently find me hanging out with close friends, teaming up for competitive matches in Mobile Legends, or having late-night discussions about cinema, storytelling, and compelling films. Staying physically active is just as important to me: I enjoy hiking trails, cycling, and running, with big bucket-list aspirations that include summiting Mount Rinjani and going on an unforgettable travel adventure across Japan with my college crew. Above all, I value authenticity, laughter, loyal friendships, and the simple joy of learning something new every single day."
   ],
 
   /** How you approach problems. */
@@ -31,7 +52,7 @@ export const about = {
     },
     {
       title: "Care about the details",
-      body: "Good engineering shows in the small things: sensible naming, reliable data types, clear docs, and interfaces that do not surprise the user.",
+      body: "Good engineering shows in the small things: sensible naming, reliable data types, clear docs, and clean, intuitive interfaces.",
     },
     {
       title: "Build for real utility",
@@ -50,15 +71,20 @@ export const about = {
     "Public sector digital systems & automation",
     "Statistical analysis & applied machine learning",
     "System architecture & API design",
-    "Continuous learning & IELTS preparation",
+    "Quantitative finance & market analytics",
+    "Reverse engineering & developer tooling",
+    "Continuous learning & open-source tooling",
   ],
 
   /** Personal pursuits and life outside of work. */
   offTheClock: [
-    "Trekking Mount Rinjani & planning a trip to Japan with college friends",
-    "Trying out new developer tools and open-source projects",
-    "IELTS preparation and language practice",
-    "Reading about data, statistics, and public systems",
-    "Coffee and good conversations with friends",
+    "Hiking, cycling, running, planning a trip to Mount Rinjani and Japan with college friends",
+    "Competitive gaming and esports with friends",
+    "Exploring maritime intelligence, geospatial data, and transport patterns",
+    "Following financial markets and quantitative approaches to investment",
+    "Experimenting with reverse engineering, developer tools, and open-source projects",
+    "Exploring data science applications in public policy and digital transformation",
+    "Watching films, cinema, and thoughtful storytelling",
+    "Catching up and having thoughtful conversations with close friends",
   ],
 };

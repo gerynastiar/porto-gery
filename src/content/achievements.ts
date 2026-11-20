@@ -51,7 +51,7 @@ export const achievements: Achievement[] = [
   },
   {
     slug: "inka-tournament-esports-2022",
-    title: "1st & 2nd Place: INKA Tournament Mobile Legends E-Sports",
+    title: "1st & 2nd Place: INKA E-Sports Tournament",
     award: "1st & 2nd Place",
     tier: "gold",
     event: "INKA Tournament 2022 (E-Sport)",

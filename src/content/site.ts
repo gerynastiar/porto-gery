@@ -95,7 +95,6 @@ export const site: SiteConfig = {
     { label: "GitHub", href: "https://github.com/gerynastiar", handle: "@gerynastiar" },
     { label: "LinkedIn", href: "https://linkedin.com/in/gerynastiar", handle: "in/gerynastiar" },
     { label: "Instagram", href: "https://instagram.com/grynstr", handle: "@grynstr" },
-    { label: "TikTok", href: "https://tiktok.com/@ygerrrrrrr", handle: "@ygerrrrrrr" },
   ],
 
   /** Terminal prompt identity — purely decorative. */

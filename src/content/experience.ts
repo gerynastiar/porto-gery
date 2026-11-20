@@ -71,7 +71,7 @@ export const experience: ExperienceEntry[] = [
     location: "Jakarta, Indonesia",
     href: "https://stis.ac.id",
     description:
-      "Graduated 5th in D-IV Computational Statistics (Information Systems specialization) with Cum Laude honors (3.88 / 4.00 GPA). Focused on software engineering, distributed systems, large-scale data pipelines, and statistical computing.",
+      "Ranked 5th in the graduating class of the D-IV Computational Statistics program (Information Systems specialization) with Cum Laude honors (3.88 / 4.00 GPA). Focused on software engineering, distributed systems, large-scale data pipelines, and statistical computing.",
     tags: [
       "Rank 5 in Program",
       "Cum Laude (GPA 3.88)",
@@ -108,6 +108,7 @@ export const experience: ExperienceEntry[] = [
     role: "Chemistry Tutor",
     organization: "WujudkanAsamu.Id",
     location: "Indonesia",
+    href: "https://www.instagram.com/wujudkanasamu.id",
     description:
       "Mentored and tutored high school and college preparatory students in advanced chemistry concepts, analytical problem solving, and national exam preparation.",
     tags: ["Chemistry", "Tutoring", "Mentorship", "Problem Solving"],
@@ -120,6 +121,7 @@ export const experience: ExperienceEntry[] = [
     role: "High School Diploma (Mathematics & Natural Sciences)",
     organization: "SMAN 3 Kota Bumi",
     location: "Lampung, Indonesia",
+    href: "https://www.instagram.com/sman3ktb",
     description:
       "Graduated with a focus on Mathematics and Natural Sciences. Active in student leadership and academic organizations as a Student Council Executive for Academic & Achievement Development and Head of the Chemistry Division at the Science Center.",
     tags: [
