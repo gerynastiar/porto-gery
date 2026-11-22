@@ -78,7 +78,7 @@ export function Hero() {
                 <p>
                   <span className="text-path">focus</span>
                   <span className="text-fg-3"> = </span>
-                  <span className="text-fg-2">"software engineering · big data research · data science"</span>
+                  <span className="text-fg-2">["Software Engineering", "Big Data Research", "Data Science"]</span>
                 </p>
                 <p>
                   <span className="text-path">status</span>
